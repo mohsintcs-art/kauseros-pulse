@@ -61,7 +61,7 @@ th{position:sticky;top:0;background:#000;font-family:"IBM Plex Sans",system-ui,s
 th:first-child,td:first-child{text-align:left}
 td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
 td.nm{font-family:"IBM Plex Sans",sans-serif;font-size:14px}
-tr.co{cursor:pointer}tr.co:hover td{background:var(--card)}
+tr.grp td{padding:0;border-bottom:1px solid var(--line);background:#000;text-align:left;white-space:normal}tr.grp button{position:sticky;left:0;display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%;max-width:min(1180px,calc(100vw - 2*max(4vw,16px)));background:none;border:0;color:var(--ink);cursor:pointer;padding:16px 6px 12px;text-align:left;font-family:"IBM Plex Sans",sans-serif;font-size:15px}tr.grp button:hover .gl,tr.grp button:focus-visible .gl{text-decoration:underline}tr.grp .car{font-family:var(--mono);color:var(--orange);width:1em}tr.grp .gl{font-weight:800}tr.grp .gn{font-family:var(--mono);font-size:13px;color:var(--ink)}tr.grp .gs{font-size:13px;color:var(--mute)}tr.co{cursor:pointer}tr.co:hover td{background:var(--card)}
 td.nm b{font-weight:800}td.nm span{display:block;font-size:12.5px;color:var(--mute);max-width:15em;overflow:hidden;text-overflow:ellipsis}
 .up{color:var(--upt)}.dn{color:var(--dnt)}
 .rng{position:relative;width:90px;height:8px;background:var(--line);border-radius:4px;display:inline-block;vertical-align:middle}
@@ -309,11 +309,12 @@ const f1=x=>num(x)?x.toFixed(1):'–', f0=x=>num(x)?Math.round(x).toString():'�
 const pct=(x,d=0)=>num(x)?(x>0?'+':'')+x.toFixed(d)+'%':'–';
 const money=x=>!num(x)?'–':x>=100?x.toFixed(0):x>=1?x.toFixed(2):x.toFixed(4);
 let D=BASE.map(r=>({...r,m0:r.m?{...r.m}:null,sec:[]}));
-let mktAt=BASE_AT, secThrough=null, mcp=null, sortK='comp', sortD=-1, open=null;
+let mktAt=BASE_AT, secThrough=null, mcp=null, sortK='comp', sortD=-1, open=null, GS={};
 if(!WEB)try{const s=JSON.parse(localStorage.getItem('shen-pulse-v1')||'null');if(s){for(const r of D){if(s.mkt&&s.mkt[r.t])r.m=s.mkt[r.t];if(s.sec&&s.sec[r.t])r.sec=s.sec[r.t]}mktAt=s.mktAt||mktAt;secThrough=s.secThrough||null}}catch(e){}
 function save(){try{const mkt={},sec={};for(const r of D){if(r.m)mkt[r.t]=r.m;if(r.sec.length)sec[r.t]=r.sec}localStorage.setItem('shen-pulse-v1',JSON.stringify({mkt,sec,mktAt,secThrough}))}catch(e){}}
 const verdict=r=>r.comp==null?'Not scored':r.comp>=40?'Dig now':r.comp>=20?'Watch':'Clean';
 const rag=r=>r.comp==null?'N':r.comp>=40?'R':r.comp>=20?'A':'G';
+const GROUPS=[['Dig now','R','Investigate now','Score 40 or more. Read the filings before owning it.'],['Watch','A','Monitor','Score 20 to 40. Recheck after the next filing.'],['Clean','G','Clean list','Under 20. Cash flow backs the reported profit.'],['Not scored','N','','No accounting score yet.']];
 const vs200=r=>r.m&&num(r.m.ma200)&&r.m.ma200?(r.m.p/r.m.ma200-1)*100:null;
 const vs50=r=>r.m&&num(r.m.ma50)&&r.m.ma50?(r.m.p/r.m.ma50-1)*100:null;
 const offH=r=>r.m&&num(r.m.h52)?(r.m.p/r.m.h52-1)*100:null;
@@ -391,12 +392,13 @@ function table(){const fm=$('fM').checked,q=$('q').value.trim().toLowerCase(),fs
  const spec=COLSPEC.find(c=>c[0]===sortK);
  const rows=D.filter(r=>(!q||r.t.toLowerCase().includes(q)||r.n.toLowerCase().includes(q))&&(!fs||r.sl===fs)&&(!fv||verdict(r)===fv)&&(!fq||quad(r)===fq)&&(!s||r.salp)&&(!ff||secFlag(r))&&(!fm||MAG.includes(r.t)))
   .sort((a,b)=>{const x=spec[2](a),y=spec[2](b);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return-1;return(typeof x==='string'?x.localeCompare(y):x-y)*sortD});
- $('tb').innerHTML=rows.map(r=>{const m=r.m||{},f=secFlag(r),rp=m.h52>m.l52?Math.max(0,Math.min(1,(m.p-m.l52)/(m.h52-m.l52))):null;
-  return `<tr class="co" tabindex="0" data-t="${esc(r.t)}"><td class="nm"><b>${esc(r.t)}</b><span>${esc(r.n)}</span></td><td><span class="pill ${rag(r)}">${esc(verdict(r))} ${f0(r.comp)}</span></td><td>${f0(r.acc)}</td><td>${r.ov==null?'–':r.ov}</td><td>${r.comp==null?'–':reds(r)}</td><td>${money(m.p)}</td><td class="${cls(m.chg)}">${pct(m.chg,1)}</td><td class="${cls(m.ytd)}">${pct(m.ytd)}</td><td class="${cls(since(r))}">${pct(since(r),1)}</td><td class="${cls(offH(r))}">${pct(offH(r))}</td><td>${rp==null?'–':`<span class="rng" title="52-week range"><i style="left:calc(${(rp*100).toFixed(1)}% - 2px)"></i></span>`}</td><td class="${cls(offATH(r))}">${pct(offATH(r))}</td><td class="${cls(vs50(r))}">${pct(vs50(r))}</td><td class="${cls(vs200(r))}">${pct(vs200(r))}</td><td>${f0(m.rsi)}</td><td>${num(m.short)?m.short.toFixed(1):'–'}</td><td class="${cls(upT(r))}">${pct(upT(r))}</td><td>${f?`<span class="flag ${f.c}">${f.c==='R'?'Flag':'New'}</span>`:''}</td></tr>`+(open===r.t?detail(r):'')}).join('');
+ const filt=!!(q||fs||fv||fq||s||ff||fm),row=r=>{const m=r.m||{},f=secFlag(r),rp=m.h52>m.l52?Math.max(0,Math.min(1,(m.p-m.l52)/(m.h52-m.l52))):null;
+  return `<tr class="co" tabindex="0" data-t="${esc(r.t)}"><td class="nm"><b>${esc(r.t)}</b><span>${esc(r.n)}</span></td><td><span class="pill ${rag(r)}">${esc(verdict(r))} ${f0(r.comp)}</span></td><td>${f0(r.acc)}</td><td>${r.ov==null?'–':r.ov}</td><td>${r.comp==null?'–':reds(r)}</td><td>${money(m.p)}</td><td class="${cls(m.chg)}">${pct(m.chg,1)}</td><td class="${cls(m.ytd)}">${pct(m.ytd)}</td><td class="${cls(since(r))}">${pct(since(r),1)}</td><td class="${cls(offH(r))}">${pct(offH(r))}</td><td>${rp==null?'–':`<span class="rng" title="52-week range"><i style="left:calc(${(rp*100).toFixed(1)}% - 2px)"></i></span>`}</td><td class="${cls(offATH(r))}">${pct(offATH(r))}</td><td class="${cls(vs50(r))}">${pct(vs50(r))}</td><td class="${cls(vs200(r))}">${pct(vs200(r))}</td><td>${f0(m.rsi)}</td><td>${num(m.short)?m.short.toFixed(1):'–'}</td><td class="${cls(upT(r))}">${pct(upT(r))}</td><td>${f?`<span class="flag ${f.c}">${f.c==='R'?'Flag':'New'}</span>`:''}</td></tr>`+(open===r.t?detail(r):'')};
+ $('tb').innerHTML=GROUPS.map(([g,c,lab,sub])=>{const a=rows.filter(r=>verdict(r)===g);if(!a.length)return'';const op=a.some(r=>r.t===open)||(g in GS?GS[g]:(filt||g==='Dig now'));return `<tr class="grp" data-g="${esc(g)}"><td colspan="${COLSPEC.length}"><button type="button" aria-expanded="${op}"><span class="car" aria-hidden="true">${op?'▾':'▸'}</span><span class="pill ${c}">${esc(g)}</span>${lab?`<span class="gl">${esc(lab)}</span>`:''}<span class="gn">${a.length} ${a.length===1?'name':'names'}</span><span class="gs">${esc(sub)}</span></button></td></tr>`+(op?a.map(row).join(''):'')}).join('');
  $('cnt').textContent=`${rows.length} of ${D.length} names shown.`}
-$('tb').addEventListener('click',e=>{if(e.target.closest('a'))return;const tr=e.target.closest('tr.co');if(!tr)return;open=open===tr.dataset.t?null:tr.dataset.t;table()});
+$('tb').addEventListener('click',e=>{if(e.target.closest('a'))return;const gr=e.target.closest('tr.grp');if(gr){const g=gr.dataset.g;GS[g]=gr.querySelector('button').getAttribute('aria-expanded')!=='true';if(!GS[g]&&open&&verdict(D.find(r=>r.t===open)||{})===g)open=null;table();return}const tr=e.target.closest('tr.co');if(!tr)return;open=open===tr.dataset.t?null:tr.dataset.t;table()});
 $('tb').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr.co'))e.target.click()});
-['q','fSl','fV','fQ','fS','fF','fM'].forEach(i=>$(i).addEventListener('input',table));
+['q','fSl','fV','fQ','fS','fF','fM'].forEach(i=>$(i).addEventListener('input',()=>{GS={};table()}));
 [...new Set(D.map(r=>r.sl))].sort().forEach(s=>$('fSl').insertAdjacentHTML('beforeend',`<option>${esc(s)}</option>`));
 Object.entries(QN).forEach(([k,v])=>$('fQ').insertAdjacentHTML('beforeend',`<option value="${k}">${esc(v)}</option>`));
 const stance=s=>s.replace(/ASI loser/,'superintelligence loser').replace(/^Short, covered Jul$/,'Short, covered in July');
