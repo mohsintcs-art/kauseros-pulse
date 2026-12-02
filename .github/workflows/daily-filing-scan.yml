@@ -1,10 +1,10 @@
 name: Daily SEC filing scan
 
-# Runs Tuesday to Saturday at 03:37 UTC, after EDGAR closes for the previous US business day.
+# Runs every day at 03:37 UTC. Weekend and holiday runs usually find nothing new and commit nothing.
 # Reads SEC EDGAR only. No keys or secrets. Updates data.json and commits it.
 on:
   schedule:
-    - cron: "37 3 * * 2-6"
+    - cron: "37 3 * * *"
   workflow_dispatch:
 
 permissions:

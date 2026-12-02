@@ -3,7 +3,8 @@
 The live page is index.html at the repo root. It reads its data layers from data/ and the
 filing scan from data.json, and carries a built-in copy of data.json as a last resort.
 
-Monthly, after the re-score writes a new data.json:
+Monthly, after the re-score writes a new data.json. The private repo mohsintcs-art/kauseros-pulse-model
+runs these steps on GitHub Actions on the first US business day of each month:
 
     python3 build/layers.py data.json data --release 2.2 --filings ../data.json
     python3 build/patch.py build/page.html index.html data.json prod
