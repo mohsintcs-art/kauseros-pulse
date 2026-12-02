@@ -402,6 +402,12 @@ td.nm span.cmpl{display:inline-flex;font-size:inherit;max-width:none;color:inher
 @media(max-width:760px){.netscroll .netsvg{width:760px;max-width:none}}
 #coFin p.q,.dsec p.q{overflow-wrap:anywhere}
 #coVal td,#coVal th{white-space:normal;overflow-wrap:anywhere}.cogrid>div{min-width:0}
+nav.tabs.pinned{box-shadow:0 6px 14px rgba(0,0,0,.55)}
+/* tab headings: larger and brighter, so the menu reads clearly when pinned */
+.tabs [role=tab]{min-height:56px;padding:0 18px;font:600 17px "IBM Plex Sans",sans-serif;color:#c9ced6;letter-spacing:.01em}
+.tabs [role=tab][aria-selected=true]{color:#fff;font-weight:700;border-bottom-width:4px}
+.tabs .tsearch input,.tabs input{font-size:15px}
+@media (max-width:700px){.tabs [role=tab]{min-height:50px;padding:0 12px;font-size:16px}}
 </style></head><body>
 <div class="stagebar">STAGING · release 2.2 for review · not the published page · <a href="https://www.kauseros.com/market-research" target="_top">Published version</a></div>
 <header class="hdr"><div class="wrap">
@@ -1157,7 +1163,7 @@ function render(){head();actions();drawMap();bars();table();lanes();mtracker();f
 const VIEWS=['overview','screener','sectors','quality','financing','filings','method'];
 function setView(v,keep){if(!VIEWS.includes(v))v='overview';VIEW=v;if($('drawer')&&!$('drawer').hidden){$('drawer').hidden=true;CUR=null}document.querySelectorAll('.view').forEach(s=>s.hidden=s.dataset.view!==v);
  document.querySelectorAll('#tabs [role=tab]').forEach(b=>{const on=b.dataset.view===v;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1});
- if(!keep)setHash();if(typeof postH==='function')setTimeout(postH,50);const tb=document.querySelector('.tabs');if(tb&&tb.getBoundingClientRect().top<0)tb.scrollIntoView({block:'start'})}
+ if(!keep)setHash();if(typeof postH==='function')setTimeout(postH,50);toTabs(false)}
 let NAV=false;
 function setHash(){if(NAV)return;try{const p=[];if(VIEW!=='overview')p.push('tab='+VIEW);if(CUR)p.push('co='+encodeURIComponent(CUR));else if(VIEW==='screener')p.push(...stateParams());const h=p.length?'#'+p.join('&'):'';if(h===location.hash)return;history.pushState(null,'',h||location.pathname+location.search)}catch(e){}}
 function replHash(){if(NAV||VIEW!=='screener'||CUR)return;try{const p=['tab=screener',...stateParams()];const h='#'+p.join('&');if(h!==location.hash)history.replaceState(null,'',h)}catch(e){}}
@@ -1224,7 +1230,7 @@ function openCo(t){const r=D.find(x=>x.t===t);if(!r)return;if(CUR==null)PREV_VIE
  $('dwT').innerHTML=`${esc(r.t)} <span class="pill ${rag(r)}" style="font-size:13px;vertical-align:middle">${esc(verdict(r))}</span>${r.prov?' <span class="prov">Provisional</span>':''} <button type="button" class="star" data-star="${esc(r.t)}" aria-pressed="${WL.has(r.t)}" aria-label="${WL.has(r.t)?'Remove '+esc(r.t)+' from':'Add '+esc(r.t)+' to'} watchlist" style="font-size:22px">★</button>`;
  $('dwS').textContent=`${r.n} · ${r.sl}${r.salp?' · named in the fund letter':''} · company research page`;$('dwB').innerHTML=coShell(r);
  document.querySelectorAll('.view').forEach(s=>s.hidden=true);document.querySelectorAll('#tabs [role=tab]').forEach(b=>b.setAttribute('aria-selected','false'));$('drawer').hidden=false;$('dwX').textContent='Back to '+({overview:'Overview',screener:'Screener',sectors:'Sectors',quality:'Earnings quality',financing:'Financing',filings:'Filings',method:'Methodology'}[PREV_VIEW]||'Overview');
- setHash();const tb=document.querySelector('.tabs');if(tb)tb.scrollIntoView({block:'start'});window.scrollTo&&window.scrollY>0&&tb&&tb.getBoundingClientRect().top>0&&window.scrollTo(0,0);$('dwX').focus({preventScroll:true});coFill(r);if(typeof postH==='function')setTimeout(postH,50)}
+ setHash();toTabs(true);$('dwX').focus({preventScroll:true});coFill(r);if(typeof postH==='function')setTimeout(postH,50)}
 function closeCo(){$('drawer').hidden=true;CUR=null;setView(PREV_VIEW||'overview')}
 $('dwX').addEventListener('click',closeCo);$('scrim').addEventListener('click',closeCo);
 $('dwLink').addEventListener('click',()=>{const u=location.href;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>$('dwLink').textContent='Link copied',()=>$('dwLink').textContent='Copy the address bar');setTimeout(()=>$('dwLink').textContent='Copy link',2000)});
@@ -1603,6 +1609,22 @@ addEventListener('scroll',hideDef,{passive:true});
 try{setMode(localStorage.getItem('akp-mode')==='pro'?'pro':'guided')}catch(e){setMode('guided')}
 
 $('cols').addEventListener('click',()=>{SHOWALL=!SHOWALL;table();setHash()});
+
+/* ---------- framed on kauseros.com: keep the tab bar pinned below the site header ----------
+   Inside the auto-height frame the page never scrolls itself, so position:sticky cannot work.
+   The parent page sends {type:'kauseros-pulse-viewport', y}: how many pixels of this page sit above
+   the bottom of its fixed header. The tab bar is then shifted down by the same amount. */
+let FRAMED_VP=null;
+function natTop(el){let y=0;for(let e=el;e;e=e.offsetParent)y+=e.offsetTop;return y}
+function pinTabs(){const tb=document.querySelector('nav.tabs');if(!tb||!FRAMED_VP)return;const top=natTop(tb);
+ const max=Math.max(0,document.documentElement.scrollHeight-top-tb.offsetHeight-8);const shift=Math.max(0,Math.min(FRAMED_VP.y-top,max));
+ tb.style.transform=shift?`translateY(${shift}px)`:'';tb.classList.toggle('pinned',shift>0)}
+function toTabs(always){const tb=document.querySelector('nav.tabs');if(!tb)return;
+ if(FRAMED_VP){const top=natTop(tb);if(always||FRAMED_VP.y>top)parent.postMessage({type:'kauseros-pulse-scrollto',y:top},'*');return}
+ if(always||tb.getBoundingClientRect().top<0)tb.scrollIntoView({block:'start'})}
+if(window.parent!==window){const tb=document.querySelector('nav.tabs');if(tb){tb.style.position='relative';tb.style.top='0'}
+ addEventListener('message',e=>{const d=e.data;if(!d||d.type!=='kauseros-pulse-viewport'||typeof d.y!=='number')return;FRAMED_VP={y:d.y};pinTabs()});
+ parent.postMessage({type:'kauseros-pulse-ready'},'*')}
 
 if(!WEB)document.querySelectorAll('.owner').forEach(e=>e.hidden=false);
 render();

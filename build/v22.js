@@ -357,3 +357,19 @@ addEventListener('scroll',hideDef,{passive:true});
 try{setMode(localStorage.getItem('akp-mode')==='pro'?'pro':'guided')}catch(e){setMode('guided')}
 
 $('cols').addEventListener('click',()=>{SHOWALL=!SHOWALL;table();setHash()});
+
+/* ---------- framed on kauseros.com: keep the tab bar pinned below the site header ----------
+   Inside the auto-height frame the page never scrolls itself, so position:sticky cannot work.
+   The parent page sends {type:'kauseros-pulse-viewport', y}: how many pixels of this page sit above
+   the bottom of its fixed header. The tab bar is then shifted down by the same amount. */
+let FRAMED_VP=null;
+function natTop(el){let y=0;for(let e=el;e;e=e.offsetParent)y+=e.offsetTop;return y}
+function pinTabs(){const tb=document.querySelector('nav.tabs');if(!tb||!FRAMED_VP)return;const top=natTop(tb);
+ const max=Math.max(0,document.documentElement.scrollHeight-top-tb.offsetHeight-8);const shift=Math.max(0,Math.min(FRAMED_VP.y-top,max));
+ tb.style.transform=shift?`translateY(${shift}px)`:'';tb.classList.toggle('pinned',shift>0)}
+function toTabs(always){const tb=document.querySelector('nav.tabs');if(!tb)return;
+ if(FRAMED_VP){const top=natTop(tb);if(always||FRAMED_VP.y>top)parent.postMessage({type:'kauseros-pulse-scrollto',y:top},'*');return}
+ if(always||tb.getBoundingClientRect().top<0)tb.scrollIntoView({block:'start'})}
+if(window.parent!==window){const tb=document.querySelector('nav.tabs');if(tb){tb.style.position='relative';tb.style.top='0'}
+ addEventListener('message',e=>{const d=e.data;if(!d||d.type!=='kauseros-pulse-viewport'||typeof d.y!=='number')return;FRAMED_VP={y:d.y};pinTabs()});
+ parent.postMessage({type:'kauseros-pulse-ready'},'*')}

@@ -137,3 +137,9 @@ td.nm span.cmpl{display:inline-flex;font-size:inherit;max-width:none;color:inher
 @media(max-width:760px){.netscroll .netsvg{width:760px;max-width:none}}
 #coFin p.q,.dsec p.q{overflow-wrap:anywhere}
 #coVal td,#coVal th{white-space:normal;overflow-wrap:anywhere}.cogrid>div{min-width:0}
+nav.tabs.pinned{box-shadow:0 6px 14px rgba(0,0,0,.55)}
+/* tab headings: larger and brighter, so the menu reads clearly when pinned */
+.tabs [role=tab]{min-height:56px;padding:0 18px;font:600 17px "IBM Plex Sans",sans-serif;color:#c9ced6;letter-spacing:.01em}
+.tabs [role=tab][aria-selected=true]{color:#fff;font-weight:700;border-bottom-width:4px}
+.tabs .tsearch input,.tabs input{font-size:15px}
+@media (max-width:700px){.tabs [role=tab]{min-height:50px;padding:0 12px;font-size:16px}}

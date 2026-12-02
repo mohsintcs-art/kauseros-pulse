@@ -185,6 +185,11 @@ d = json.load(open(DATA))
 s = s.replace('__DATA__', json.dumps(d['rows'], separators=(',', ':')).replace('</', '<\\/'))
 s = s.replace('__SCORED__', d['scoredAt']).replace('__MKTAT__', str(d['mktAt']))
 s = s.replace('__SUBSTACK__', 'https://substack.com/@mohsintcs/notes').replace('__XURL__', 'https://x.com/mohsintcs')
+# scrolling to the tab bar goes through toTabs(), which also works inside the kauseros.com frame
+for a, b in [("const tb=document.querySelector('.tabs');if(tb&&tb.getBoundingClientRect().top<0)tb.scrollIntoView({block:'start'})", "toTabs(false)"),
+             ("const tb=document.querySelector('.tabs');if(tb)tb.scrollIntoView({block:'start'});window.scrollTo&&window.scrollY>0&&tb&&tb.getBoundingClientRect().top>0&&window.scrollTo(0,0);", "toTabs(true);")]:
+    assert s.count(a) == 1, a[:60]
+    s = s.replace(a, b)
 assert '__' not in re.sub(r'__proto__', '', s.split('<script>')[0]), 'placeholder left in HTML'
 open(OUT, 'w').write(s)
 print('wrote', OUT, len(s))
