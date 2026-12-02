@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Pull reported financials and recent filings from SEC EDGAR for every company in data.json.
 
-Writes staging/data/fundamentals.json (one summary row per company) and
-staging/data/co/<TICKER>.json (full history for the company workspace).
+Writes data/fundamentals.json (one summary row per company) and
+data/co/<TICKER>.json (full history for the company workspace).
+usage: python3 scripts/fetch_fundamentals.py data.json data
 
 Sources: SEC XBRL companyfacts API and submissions API. Public, no key.
 Point in time: every annual value keeps the figure as first filed and as last filed,
@@ -12,7 +13,7 @@ import json, os, sys, time, datetime as dt, urllib.request, urllib.error
 
 UA = os.environ.get("SEC_UA", "KauserOS research pulse https://www.kauseros.com")
 SRC = sys.argv[1] if len(sys.argv) > 1 else "data.json"
-OUT = sys.argv[2] if len(sys.argv) > 2 else "staging/data"
+OUT = sys.argv[2] if len(sys.argv) > 2 else "data"
 ANNUAL_FORMS = {"10-K", "10-K/A", "20-F", "20-F/A", "40-F", "40-F/A", "10-KT"}
 FILING_FORMS = {"10-K", "10-K/A", "10-Q", "10-Q/A", "20-F", "20-F/A", "40-F", "6-K", "8-K", "8-K/A",
                 "NT 10-K", "NT 10-Q", "NT 20-F", "DEF 14A", "S-1", "S-1/A", "F-1", "424B4", "10-KT"}

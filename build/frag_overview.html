@@ -1,0 +1,81 @@
+<!-- ============ OVERVIEW (2.2: four questions) ============ -->
+<section class="view" id="v-overview" data-view="overview">
+<div class="band"><div class="wrap">
+<p class="kicker" id="ovKick">Research headline</p>
+<h2 id="title" class="headline">Loading</h2>
+<p class="lead" id="dek"></p>
+<p class="assoc"><span class="assoc-tag">Association, not a forecast</span> <span id="assocTxt">The screen describes what filings and prices show today. It has not been back-tested, so it does not predict returns, fraud or failure.</span> <button type="button" class="def" data-def="association" aria-label="What association means here">?</button></p>
+<div class="glance" id="glance" role="list" aria-label="The four questions at a glance"></div>
+</div></div>
+
+<!-- Q1 -->
+<div class="band qband" id="q1"><div class="wrap">
+<p class="qnum">1 · Market</p>
+<h3 class="qh">What is happening in the AI market?</h3>
+<p class="q exp">Price moves across the 111 companies, from the last captured prices. This is the market backdrop, not part of any score.</p>
+<div class="lead-kpi" id="mktLead"></div>
+<div class="kpis kpis-sm" id="mktK"></div>
+<div class="grid2b">
+<figure class="chart"><p class="ctitle">Sector performance</p><h3 id="secT"></h3><p class="sub">Median move per sector group, last captured session and since 1 January. The bar shows the median YTD move.</p><div class="scroll"><table class="sectab" id="secTab"></table></div><div class="cmeta" data-for="secTab"></div></figure>
+<figure class="chart"><p class="ctitle">Largest moves, last captured session</p><h3 id="movT"></h3><p class="sub">The five biggest risers and fallers in the session behind the captured prices.</p><div id="movers"></div><div class="cmeta" data-for="movers"></div></figure>
+</div>
+</div></div>
+
+<!-- Q2 -->
+<div class="band qband" id="q2"><div class="wrap">
+<p class="qnum">2 · Accounting and financing concerns</p>
+<h3 class="qh">Where are the concerns concentrated?</h3>
+<p class="q exp">The accounting score reads each company's own SEC filings through 13 tests. The financing view asks whether a company's money comes back to it as revenue. They are kept apart.</p>
+<div class="lead-kpi" id="accLead"></div>
+<div class="kpis kpis-sm" id="kpis"></div>
+<p class="kfoot" id="kfoot"></p>
+<div class="grid2b" style="margin-top:22px">
+<figure class="chart"><p class="ctitle">Concentration by sector group</p><h3 id="concT"></h3><p class="sub">Share of each group's scored companies in the elevated band, with the count. Longer bars mean the concern is concentrated there.</p><div class="bars" id="ovConc"></div><div class="cmeta" data-for="ovConc"></div></figure>
+<figure class="chart"><p class="ctitle">Which tests fire most</p><h3 id="firesT"></h3><p class="sub">Top tests by outright failures across scored companies. Not run is shown separately, because a missing test is not a pass.</p><div class="bars" id="ovFires"></div><div class="cmeta" data-for="ovFires"></div></figure>
+</div>
+<div class="finstrip" id="finStrip"></div>
+</div></div>
+
+<!-- Q3 -->
+<div class="band qband" id="q3"><div class="wrap">
+<p class="qnum">3 · Changes</p>
+<h3 class="qh">What has changed since the last session or model run?</h3>
+<p class="q exp">Each change is tagged by cause: new company data, a model change, a change in coverage, or new research. A moved band can be traced to one of these.</p>
+<div class="chg" id="chg"></div>
+<h4 class="h4">Daily brief</h4>
+<p class="q">Built from the latest layers. Each item gives the fact, when it applies and what it does not tell you.</p>
+<div class="brief" id="brief"></div>
+<div id="wlBox"></div>
+</div></div>
+
+<!-- Q4 -->
+<div class="band qband" id="q4"><div class="wrap">
+<p class="qnum">4 · Where to look</p>
+<h3 class="qh">Which companies and sectors merit investigation?</h3>
+<p class="q">Question: which companies combine elevated accounting signals with a rising or a falling share price?</p>
+<h3 class="sech" id="mapTitle" hidden>Accounting signals against the price trend</h3>
+<div class="grid2">
+<div class="fig" id="figWrap"><svg id="map" role="img" aria-label="Scatter chart. Accounting score from 0 to 100 across, price against its 200-day average up the side, bubble area by market value."></svg><div class="tip" id="tip"></div></div>
+<aside class="panel" id="act" aria-label="Research priorities"></aside>
+</div>
+<div class="legend sm"><span><i class="dot R"></i> Elevated, 40 and over</span><span><i class="dot A"></i> Monitor, 20 to under 40</span><span><i class="dot G"></i> Lower, under 20</span><span>Bubble area shows market value</span><span>The white line marks the 200-day average</span></div>
+<p class="src" id="mapSrc"></p>
+<div class="cmeta" data-for="map"></div>
+<div class="tell"><p><b>What this shows.</b> Where the accounting signals and the price trend point the same way, and where they point different ways.</p><p><b>What it does not show.</b> A price above its 200-day average does not prove the market has missed the risk. A price below it does not prove the risk is priced.</p></div>
+<h4 class="h4">Sectors to read first</h4>
+<p class="q">Groups with the highest share of elevated scores, ranked with the median price move beside them.</p>
+<div class="sectlist" id="sectList"></div>
+</div></div>
+
+<div class="band guide"><div class="wrap">
+<details class="about" id="aboutBox" open><summary><h3 class="sech" style="margin:0">New here? The 60-second guide</h3><span class="tog">Hide</span></summary>
+<div class="cards3">
+<div class="card"><h3>What it does</h3><p>It reads each company's own SEC filings and runs 13 forensic accounting tests. Each test looks for one way reported profit can run ahead of the business, such as customers paying later or profit that never turns into cash. The results roll up into an accounting score from 0 to 100.</p></div>
+<div class="card"><h3>How to read a score</h3><p>Higher means more of the tests flagged. Elevated is 40 and over, Monitor is 20 to under 40 and Lower is under 20. A provisional tag means 7 or fewer tests had the data to run. Every score shows how many tests ran.</p></div>
+<div class="card"><h3>What it does not tell you</h3><p>It does not forecast share prices, fraud or bankruptcy. A lower score means fewer signals were observed, not that the accounts are audited clean. The screen has not been back-tested on this universe.</p></div>
+<div class="card"><h3>How fresh it is</h3><p>Each layer has its own date in the header. Prices are a monthly capture, not live. Filings are checked every weekday. Scores move only when a new 10-Q or 10-K is scored.</p></div>
+</div>
+<p style="margin-top:14px"><button type="button" class="tbtn" data-goto="method">Read the methodology</button> <button type="button" class="tbtn" data-goto="screener">Open the screener</button></p>
+</details>
+</div></div>
+</section>

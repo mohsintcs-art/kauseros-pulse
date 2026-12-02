@@ -1,0 +1,40 @@
+<article class="mart gov" id="m-gov">
+<h3>Model integrity and governance · release 2.2</h3>
+<p>Release 2.2 changes no calculation. Model 2.1 stays in force: the same 13 tests, weights, thresholds and bands. A model change needs a written proposal, a test against the current model and sign-off before it reaches the public page.</p>
+<h4>Data layers</h4>
+<p class="q">Each layer refreshes on its own schedule and carries its own date, time zone and source. The header shows all of them, and flags any that have gone stale.</p>
+<div class="scroll"><table id="govLayers"></table></div>
+<h4>Three things kept apart</h4>
+<ul>
+<li><b>Accounting concerns</b> come only from the 13 tests on SEC filings. They set the band.</li>
+<li><b>Financing concerns</b> come from the eight questions, the off-balance-sheet column and the capital-flow map. They sit beside the band and never change it.</li>
+<li><b>Market performance</b> is context. A price move never changes a score.</li>
+</ul>
+<h4>Missing, zero and low</h4>
+<p>A test with no data does not run, shows as "not run · missing data", and drops out of the score's denominator. A filed value of zero is a real input. A test that runs and passes is a low reading. In the off-balance-sheet column a dash means nothing was read, 0% means the filing says there is none, and a number is the amount read. A financing score of n/a means not assessed.</p>
+<h4>Provisional policy review</h4>
+<div id="govProv"></div>
+<h4>No double counting in financing exposure</h4>
+<ul>
+<li>Off balance sheet: a guarantee that backs a lease already counted under leases is not added again. Vehicle exposure is shown net of the carrying value already on the balance sheet.</li>
+<li>Capital-flow map: superseded records, such as a letter of intent replaced by a final deal, and overlapping records, such as a backstop of the same lease, stay visible but never count in totals.</li>
+<li>Totals are given per instrument type only. Equity, guarantees and purchase commitments are different exposures and are never added together.</li>
+</ul>
+<h4>Point-in-time data</h4>
+<p>The fundamentals layer keeps each annual figure as first filed and as last filed, with both accession numbers. Revised figures are flagged on each company page. Scores still use the latest filed values, as model 2.1 specifies. A back-test must use the first-filed values, or it will use information nobody had at the time.</p>
+<h4>Score attribution</h4>
+<p>Every score or band move is tagged with its cause: new company data, a model change, a change in coverage, or a research update. The log is on the Filings tab and on each company page.</p>
+<h4>Back-testing and sensitivity plan</h4>
+<ol>
+<li><b>Question.</b> Do companies with elevated scores go on to restate, receive SEC comment letters on revenue or reserves, disclose a material weakness, face an enforcement release, or trail their sector over the next 12 months more often than lower-band companies?</li>
+<li><b>Sample.</b> Scores rebuilt every quarter from first-filed XBRL, from 2012, for this universe and a broad set of US non-financial filers as a control.</li>
+<li><b>Method.</b> Outcome rates by band, with sector and size controls. Hit rates and false-alarm rates reported at the 20 and 40 lines. Results split by period, so one cycle cannot carry the result.</li>
+<li><b>Sensitivity.</b> Re-run with each test dropped in turn, with equal weights, with thresholds 25% tighter and looser, and with the provisional rule changed. Report how many bands move each time.</li>
+<li><b>Decision rule.</b> No predictive claim appears on the page until out-of-sample results are reviewed and signed off.</li>
+</ol>
+<p>Until then the page reports associations in one snapshot only, such as the gap in price moves between bands, and labels them that way.</p>
+<h4>The 200-day average check</h4>
+<div id="govD200"></div>
+<h4>Market data licensing</h4>
+<p>Prices, averages, short interest and targets come from the StockAnalysis screener and are shown with StockAnalysis's permission. They are captured once a month with the accounting run, labelled as captured and not live.</p>
+</article>

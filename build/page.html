@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI Supply Chain Pulse · KauserOS</title>
+<base target="_blank">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;700&family=Manrope:wght@800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a forensic desk's terminal screen; dense, quiet, numbers first.
+   IDEA: a Bloomberg Terminal monitor: black ground, amber headers, white data.
+   COLOUR and TYPE: black #000, amber #FB8B1E for rules and headers, white data, Bloomberg red #FF433D, amber #FFA028, green #4AF6C3, blue #3FA9F5 links; IBM Plex Sans and IBM Plex Mono.
+   LAYOUT: one black page cut by amber rules; KauserOS mark in header and footer only. */
+:root{color-scheme:dark;--bg:#000000;--panel:#0B0B0B;--panel2:#171717;--card:#121212;--ink:#F2F2F2;--mute:#ABABAB;--line:#2E2E2E;--upt:#4AF6C3;--dnt:#FF5A54;--pinkt:#FB8B1E;--link:#3FA9F5;
+--pinkc:#FB8B1E;--lav:#FB8B1E;--red:#FF433D;--amb:#FFA028;--grn:#4AF6C3;--emd:#3FA9F5;--pink:#0B0B0B;--pinkink:#F2F2F2;--orange:#FB8B1E;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(22px,3.4vw,52px) max(4vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:clamp(28px,4.2vw,46px);line-height:1.05;font-weight:800;margin:0 0 10px;text-wrap:balance;letter-spacing:-.01em}
+h2{color:#fff;font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:clamp(21px,2.4vw,28px);line-height:1.1;font-weight:800;margin:0 0 6px;text-wrap:balance}
+p{margin:0 0 10px;max-width:72ch}
+.mute{color:var(--mute)}.sm{font-size:13.5px}
+.hdr{background:var(--panel);color:var(--ink);border-bottom:3px solid var(--pinkc)}
+.hdr .mute{color:var(--mute)}
+.logo{display:inline-flex;align-items:center;gap:10px;font-family:"IBM Plex Sans",system-ui,sans-serif;font-weight:800;font-size:15px;color:var(--ink)}.logo svg{width:28px;height:28px}.brand.logo svg{width:34px;height:34px}
+.hdr .row{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:14px}
+button,select,input{font:inherit;font-size:16px;color:inherit}
+.btn{min-height:44px;padding:9px 16px;border-radius:2px;border:2px solid var(--orange);background:var(--orange);color:#000;font-weight:700;cursor:pointer;font-family:var(--mono);text-transform:uppercase;letter-spacing:.04em;font-size:14px}
+.btn.alt{background:transparent;color:var(--orange);border-color:var(--orange)}
+.btn:disabled{opacity:.7;cursor:not-allowed}
+.btn:focus-visible,select:focus-visible,input:focus-visible,th:focus-visible,tr:focus-visible{outline:3px solid var(--link);outline-offset:2px}
+.status{font-size:14px;font-weight:500}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0;border-top:2px solid var(--pinkc);background:var(--panel);border-bottom:1px solid var(--line)}
+.kpi{padding:14px 14px 12px;border-right:1px solid var(--line)}
+.kpi:last-child{border-right:0}
+.kpi b{display:block;font-family:var(--mono);font-size:clamp(24px,2.8vw,34px);font-weight:700;color:var(--ink);line-height:1.05;font-variant-numeric:tabular-nums}
+.kpi span{font-size:12.5px;color:var(--orange);font-family:var(--mono);text-transform:uppercase;letter-spacing:.03em}
+.grid2{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:0;align-items:stretch}
+.fig svg,.cfig svg{font-family:var(--mono)}
+.fig{position:relative;min-height:440px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.panel{background:var(--panel);color:var(--ink);padding:18px 18px 10px;border-top:3px solid var(--pinkc)}
+.panel h3{font-size:16px;margin:12px 0 4px;font-weight:800}
+.panel h3:first-child{margin-top:0}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;margin:2px 4px 2px 0;border-radius:999px;background:var(--panel2);color:var(--ink);font-size:13px;font-family:var(--mono);font-weight:500;cursor:pointer;border:1px solid var(--line);white-space:nowrap}
+.dot{width:9px;height:9px;border-radius:50%;flex:none}
+.R{background:var(--red)}.A{background:var(--amb)}.G{background:var(--grn)}.N{background:var(--mute)}
+.pill{display:inline-block;padding:2px 9px;border-radius:2px;font-size:12.5px;font-family:var(--mono);font-weight:700;white-space:nowrap;color:#000}
+.pill.N{color:#000}
+.tip{position:absolute;pointer-events:none;background:var(--orange);color:#000;font-family:var(--mono);padding:8px 10px;border-radius:6px;font-size:13.5px;max-width:260px;opacity:0;transition:opacity .12s;z-index:5}
+.bars .r{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 4.5em 4.5em;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line);font-size:14px}
+.bars .t{height:14px;background:var(--line);border-radius:3px;overflow:hidden;display:flex}
+.bars .t i{display:block;height:100%}
+.num{text-align:right;font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:28px 40px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.filters input,.filters select{min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+.filters label{display:flex;align-items:center;gap:6px;font-size:15px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{position:sticky;top:0;background:#000;font-family:"IBM Plex Sans",system-ui,sans-serif;text-align:right;font-weight:600;font-size:12.5px;color:var(--orange);padding:8px 6px;border-bottom:2px solid var(--orange);cursor:pointer;white-space:nowrap;user-select:none}
+th:first-child,td:first-child{text-align:left}
+td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;font-family:var(--mono);font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.nm{font-family:"IBM Plex Sans",sans-serif;font-size:14px}
+tr.co{cursor:pointer}tr.co:hover td{background:var(--card)}
+td.nm b{font-weight:800}td.nm span{display:block;font-size:12.5px;color:var(--mute);max-width:15em;overflow:hidden;text-overflow:ellipsis}
+.up{color:var(--upt)}.dn{color:var(--dnt)}
+.rng{position:relative;width:90px;height:8px;background:var(--line);border-radius:4px;display:inline-block;vertical-align:middle}
+.rng i{position:absolute;top:-3px;width:4px;height:14px;background:var(--ink);border-radius:2px}
+tr.det td{background:var(--panel);white-space:normal;text-align:left;padding:14px 12px;font-family:"IBM Plex Sans",sans-serif;font-size:14px}
+.dwrap{position:sticky;left:12px;max-width:min(1180px,calc(100vw - 2*max(4vw,16px) - 24px))}
+.two{font-size:15.5px;margin:0 0 4px;max-width:95ch}
+.two b{font-weight:800}
+.tests{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;margin:12px 0}
+.tests div{border-radius:4px;padding:6px 8px;font-size:12.5px;background:var(--bg);border-left:5px solid var(--line)}
+.tests div b{display:block;font-family:var(--mono);font-size:15px;font-variant-numeric:tabular-nums}
+.tests .s2{border-left-color:var(--red)}.tests .s1{border-left-color:var(--amb)}.tests .s0{border-left-color:var(--grn)}
+.lanes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:18px}
+.lane h3{font-size:15px;margin:0 0 6px;font-weight:800}
+.flag{font-size:12.5px;font-weight:700;padding:2px 7px;border-radius:5px;white-space:nowrap}
+.flag.R,.flag.A{color:#000}
+details{border-top:1px solid var(--line);padding:12px 0}
+summary{cursor:pointer;font-weight:700;min-height:32px}
+a{color:var(--emd)}
+.guide{background:var(--panel)}
+.steps{display:grid;gap:14px}.steps p{margin:4px 0 0;font-size:15px}
+.key{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px 24px;margin:18px 0 8px;font-size:14.5px}
+.key .pill{font-style:normal;margin-right:6px}
+.kpi em{display:block;font-style:normal;font-size:12.5px;line-height:1.4;color:var(--mute);margin-top:6px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin:12px 0;color:var(--mute)}.legend span{display:inline-flex;align-items:center;gap:6px}
+.quads{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px;margin-top:6px}
+.quads div{padding:12px 14px;background:var(--panel);border-radius:4px;border-top:2px solid var(--line)}.quads p{margin:4px 0 0;font-size:14px}
+.panel .lead{margin:0 0 6px;font-size:13.5px}
+.gl td{white-space:normal;text-align:left;vertical-align:top}.gl td:nth-child(n+4){text-align:right;white-space:nowrap}.gl th{text-align:left;cursor:default}
+.h3{font-size:18px;font-weight:800;margin:22px 0 4px}.qs{padding-left:20px;columns:2 300px;column-gap:32px}.qs li{margin-bottom:4px}
+.colguide{border:0;padding:0 0 8px}.colguide dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:6px 24px;margin:8px 0 0;font-size:13.5px}
+.colguide dt{font-weight:700;display:inline}.colguide dd{display:inline;margin:0 0 0 6px;color:var(--mute)}
+.lane .lead{font-size:13px;margin:-2px 0 8px}
+.tkey{font-size:12.5px;color:var(--mute);margin:-4px 0 10px}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0 3px 6.5em;text-align:start!important;white-space:normal!important}.stack td::before{content:attr(data-l);float:left;width:6em;margin-left:-6.5em;color:var(--mute);font-size:12.5px}}
+.disc{background:var(--panel);color:var(--ink);border-bottom:1px solid var(--line);font-size:14px;padding:12px max(4vw,16px)}
+.disc b{color:var(--pinkt)}
+.fine{opacity:.75;margin-top:10px!important}
+.term{background:var(--bg);color:var(--ink)}
+.term h2{color:var(--ink)}.tsub{color:var(--mute);font-size:14px}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,460px),1fr));gap:34px 40px;margin-top:18px}
+.chart{margin:0;border-top:3px solid var(--pinkc);padding-top:10px}.chart.wide{grid-column:1/-1}
+.chart h3{color:#fff!important;font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:18px;line-height:1.25;font-weight:800;margin:0 0 4px;color:var(--ink);text-wrap:balance}
+.chart .sub{font-size:13px;color:var(--mute);margin:0 0 8px}.chart .src{font-size:11.5px;color:#8C8C8C;font-family:var(--mono);margin:6px 0 0}
+.cfig{position:relative;height:300px}.cfig.short{height:170px}.cfig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.term [data-t],.term [data-sl]{cursor:pointer}
+.term .hot:hover{stroke:#fff;stroke-width:2}
+.ttip{position:fixed;pointer-events:none;background:var(--orange);color:#000;font-family:var(--mono);padding:7px 10px;border-radius:4px;font-size:13px;font-weight:600;white-space:pre-line;max-width:260px;opacity:0;transition:opacity .1s;z-index:20}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}.fig{min-height:380px}}
+@media(max-width:600px){table{font-size:13px}.bars .r{grid-template-columns:minmax(0,8em) minmax(0,1fr) 3.6em 3.8em}.kpi{border-right:0;border-bottom:1px solid var(--line)}}
+.foot{background:#000;color:#F2F2F2;border-top:3px solid var(--orange)}
+.credit{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:16px 40px}
+.credit p{margin:0;max-width:60ch}.brand{font-size:24px;font-weight:800;letter-spacing:-.01em;margin-bottom:4px!important}
+.links{display:flex;flex-wrap:wrap;gap:10px}.links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:2px solid var(--orange);border-radius:2px;color:#F2F2F2;text-decoration:none;font-weight:600}
+.links a:hover{background:var(--orange);border-color:var(--orange);color:#000}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.filters input,.filters select{color:var(--ink);background:#0B0B0B}
+h2::before{content:"";display:block;width:44px;height:3px;background:var(--orange);margin-bottom:10px}
+.hdr h1{color:#fff}
+.panel h3,.lane h3,.h3{color:var(--orange)}
+
+.story{border-left:4px solid var(--orange);background:#0B0B0B;padding:16px 20px;margin:14px 0 16px;max-width:860px}
+.story p{margin:0 0 10px;font-size:16.5px}.story p:last-child{margin:0}.story .src{font-size:12px;color:#8C8C8C;font-family:var(--mono)}
+.dek2{font-size:16px;margin:14px 0 4px;max-width:90ch}
+.mchart{margin-top:22px}
+.mtr td{font-family:var(--mono)}.mtr td:first-child{font-family:inherit}.mtr tr{cursor:pointer}.mtr tr:hover td{background:var(--card)}
+.mtr .drv{font-family:"IBM Plex Sans",sans-serif;text-align:left;white-space:normal;min-width:12em}
+.mtr th:nth-child(7){text-align:left}
+.mz2{color:#FF5A54}.mz1{color:#FFA028}.mz0{color:#4AF6C3}
+.obl{margin:4px 0 10px;padding-left:20px;max-width:120ch}.obl li{margin-bottom:5px}
+
+h2::before{display:none}
+.kicker{font-family:var(--mono);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--orange);margin:0 0 8px;padding-top:10px;border-top:2px solid var(--orange);display:inline-block}
+.lead{font-size:15.5px;color:var(--ink);max-width:78ch;margin:4px 0 14px}
+.what{font-size:15.5px;max-width:80ch;border-left:3px solid var(--orange);padding:6px 0 6px 14px;margin:10px 0 4px}
+.secnav{position:sticky;top:0;z-index:20;background:#000;border-bottom:1px solid var(--line)}
+.secnav .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:6px 0}
+.secnav .wrap::-webkit-scrollbar{display:none}
+.secnav button{flex:none;min-height:36px;padding:6px 12px;border:1px solid transparent;border-radius:2px;background:none;color:var(--mute);font:500 13px/1 var(--mono);text-transform:uppercase;letter-spacing:.04em;cursor:pointer}
+.secnav button:hover{color:var(--ink);border-color:var(--line)}
+.secnav button.on{color:#000;background:var(--orange)}
+section[id]{scroll-margin-top:56px}tr.co{scroll-margin-top:64px}
+details.about>summary{list-style:none;display:flex;align-items:baseline;justify-content:space-between;gap:16px}
+details.about>summary::-webkit-details-marker{display:none}
+details.about>summary h2{margin:0}
+details.about .tog{font:500 12.5px var(--mono);text-transform:uppercase;color:var(--orange);white-space:nowrap}
+details.about:not([open]) .tog::after{content:" ▸"}details.about[open] .tog::after{content:" ▾"}
+.cards3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin-top:16px}
+.card{background:#0B0B0B;border:1px solid var(--line);border-top:3px solid var(--orange);padding:14px 16px}
+.card h3{margin:0 0 6px;font-size:16px;color:#fff}.card p{margin:0;font-size:15px;max-width:none}
+.cards3 .card:nth-child(3){border-top-color:#FF433D}
+details.assume{margin-top:20px;border:1px solid var(--line);background:#0B0B0B;padding:4px 16px}
+details.assume summary{font-weight:700;color:var(--orange);padding:10px 0}
+details.assume ul{margin:4px 0 14px;padding-left:20px}details.assume li{margin:0 0 8px;font-size:15px;max-width:95ch}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}
+.tbtn{min-height:38px;padding:6px 12px;border:1px solid var(--line);border-radius:2px;background:#0B0B0B;color:var(--ink);font:500 13px var(--mono);cursor:pointer}
+.tbtn:hover{border-color:var(--orange);color:var(--orange)}.tbtn[aria-pressed="true"]{background:var(--orange);color:#000;border-color:var(--orange)}
+tr.grp td{padding:0;border-bottom:1px solid var(--line);background:#000;text-align:left;white-space:normal}
+tr.grp button{position:sticky;left:0;display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;width:100%;max-width:min(1180px,calc(100vw - 2*max(4vw,16px)));background:none;border:0;color:var(--ink);cursor:pointer;padding:18px 6px 12px;text-align:left;font-family:"IBM Plex Sans",sans-serif;font-size:15px}
+tr.grp button:hover .gl,tr.grp button:focus-visible .gl{text-decoration:underline}
+tr.grp .car{font-family:var(--mono);color:var(--orange);width:1em}tr.grp .gl{font-weight:800}
+tr.grp .gn{font-family:var(--mono);font-size:13px}tr.grp .gm{font-family:var(--mono);font-size:12.5px;color:var(--mute)}
+tr.grp .gs{flex-basis:100%;font-size:13.5px;color:var(--mute);padding-left:calc(1em + 12px)}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(132px,1fr))!important}
+details.more{margin:-4px 0 10px}details.more summary{cursor:pointer;font:500 13px var(--mono);text-transform:uppercase;color:var(--orange);min-height:36px;display:flex;align-items:center}
+details.more .filters{margin:4px 0 0}
+#moreN{margin-left:8px;color:#000;background:var(--orange);padding:0 6px;border-radius:2px}#moreN:empty{display:none}
+
+/* ===== v4 research terminal shell ===== */
+.hdr{padding:14px max(4vw,16px) 10px}
+.disc{font-size:13px!important;padding:8px max(4vw,16px)!important}
+.brandrow{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-bottom:6px}
+.brandrow .tag{font:500 12px var(--mono);letter-spacing:.08em;color:var(--mute)}
+.titlerow{display:flex;justify-content:space-between;align-items:flex-end;gap:12px 24px;flex-wrap:wrap}
+.hdr h1{font-size:clamp(24px,3vw,34px);margin:0;letter-spacing:-.01em;line-height:1.15}
+.tagline{margin:4px 0 0;color:var(--mute);font-size:15.5px;max-width:70ch}
+.actions{display:flex;gap:8px;flex-wrap:wrap}
+.hdr .status{margin:6px 0 0;font-size:13px;color:var(--mute)}.hdr .status:empty{display:none}
+.clocks{display:flex;flex-wrap:wrap;gap:4px 24px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font:13px var(--mono);color:var(--ink)}
+.clocks b{color:var(--orange);font-weight:500;text-transform:uppercase;font-size:11.5px;letter-spacing:.06em;margin-right:8px}
+.tabs{position:sticky;top:0;z-index:30;background:#000;border-bottom:1px solid var(--line);padding:0 max(4vw,16px)}
+.tabs .wrap{display:flex;align-items:center;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs .wrap::-webkit-scrollbar{display:none}
+.tabs [role=tab]{flex:none;min-height:48px;padding:0 14px;border:0;border-bottom:3px solid transparent;background:none;color:var(--mute);font:600 14px "IBM Plex Sans",sans-serif;cursor:pointer;white-space:nowrap}
+.tabs [role=tab]:hover{color:var(--ink)}
+.tabs [role=tab][aria-selected=true]{color:#fff;border-bottom-color:var(--orange)}
+.tabs [role=tab]:focus-visible{outline:2px solid var(--link);outline-offset:-2px}
+.tsearch{margin-left:auto;flex:none;padding:6px 0 6px 12px}
+.tsearch input{min-height:36px;width:230px;padding:6px 10px;border:1px solid var(--line);background:#0B0B0B;color:var(--ink);border-radius:2px;font-size:14px}
+.view[hidden]{display:none!important}
+.sech{font-size:18px;margin:0 0 6px;color:#fff}
+.q{font-size:14px;color:var(--mute);margin:0 0 10px;max-width:90ch}
+.kfoot{font-size:13px;color:var(--mute);margin:8px 0 0}
+.brief{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px;margin-top:6px}
+.bitem{background:#0B0B0B;border:1px solid var(--line);border-left:3px solid var(--orange);padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.bitem p{margin:0;max-width:none}
+.bitem .bk{font:500 11.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--orange)}
+.bitem .bh{font-size:15.5px;font-weight:600;color:#fff;line-height:1.45}
+.bitem .bd{font-size:14px}
+.bitem .bl{font-size:12.5px;color:var(--mute);margin-top:4px}
+.bitem .bgo{align-self:flex-start;margin-top:8px}
+.tell{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:10px 28px;margin-top:12px;font-size:14px}
+.tell p{margin:0;max-width:none}
+.src{font-size:12px;color:#8C8C8C;font-family:var(--mono);margin:8px 0 0}
+#act .panelh{margin:0 0 4px;font-size:17px;color:#fff}
+#act h4{font-size:14px;margin:16px 0 2px;color:var(--orange)}#act h4 span{color:var(--mute);font-weight:400}
+#act .pd{font-size:12.5px;color:var(--mute);margin:0 0 6px}
+.prio{list-style:none;margin:0;padding:0}
+.prio li{display:grid;grid-template-columns:4.4em minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:7px 4px;border-bottom:1px solid var(--line);cursor:pointer}
+.prio li:hover,.prio li:focus-visible{background:var(--card)}
+.prio .pt{font:700 13.5px var(--mono)}.prio .pn{font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.prio .ps{font:700 13.5px var(--mono)}
+.Rt{color:#FF5A54}.At{color:#FFA028}.Gt{color:#4AF6C3}.Nt{color:var(--mute)}
+.morebtn{background:none;border:0;color:var(--link);font-size:13px;padding:6px 0;cursor:pointer}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}
+.presets button{min-height:36px;padding:4px 14px;border:1px solid var(--line);border-radius:18px;background:none;color:var(--ink);font-size:13.5px;cursor:pointer}
+.presets button:hover{border-color:var(--orange)}
+.presets button.on{background:var(--orange);color:#000;border-color:var(--orange);font-weight:600}
+.scope{font-size:13.5px;color:var(--mute);margin:8px 0;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+.fchip{display:inline-flex;align-items:center;gap:6px;min-height:28px;padding:2px 8px;border:1px solid var(--orange);color:var(--orange);border-radius:2px;font:12.5px var(--mono);background:none;cursor:pointer}
+.prov{display:inline-block;margin-left:6px;padding:1px 5px;border:1px dashed #8C8C8C;color:#BDBDBD;font:11px var(--mono);border-radius:2px;vertical-align:middle}
+.na{color:var(--mute)}
+#tbl td:nth-child(2){text-align:left}#tbl th:nth-child(2){text-align:left}
+/* company research panel */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:60}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(640px,100vw);background:#0A0A0A;border-left:3px solid var(--orange);z-index:70;overflow-y:auto;box-shadow:-16px 0 40px rgba(0,0,0,.7)}
+.drawer.inline{position:absolute;bottom:auto;overflow:visible;border:1px solid var(--orange);border-left-width:3px}
+.dwin{padding:0 20px 28px}
+.dwhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;position:sticky;top:0;background:#0A0A0A;padding:16px 0 10px;border-bottom:1px solid var(--line);z-index:2}
+.dwhead h2{margin:0;font-size:24px}.dwhead p{margin:2px 0 0;color:var(--mute);font-size:13.5px}
+.dwhead .btns{display:flex;gap:6px;flex:none}
+.dsec{margin-top:20px}.dsec h3{font:500 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--orange);margin:0 0 8px}
+.dsec p{max-width:none}
+.sgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));border:1px solid var(--line);margin-top:16px}
+.sgrid div{padding:10px;border-right:1px solid var(--line)}.sgrid div:last-child{border-right:0}
+.sgrid b{display:block;font:700 20px var(--mono)}.sgrid span{font-size:12px;color:var(--mute)}
+.wf{width:100%;height:auto;display:block;font-family:var(--mono)}
+.ttab{width:100%;min-width:520px;font-size:13px}.ttab td,.ttab th{white-space:normal;padding:6px 4px}.ttab th{position:static}
+.ttab td:first-child{text-align:left}.ttab .s2{color:#FF433D}.ttab .s1{color:#FFA028}.ttab .s0{color:#4AF6C3}.ttab .sx{color:#555}
+.unc{margin:0;padding-left:18px;font-size:14px}.unc li{margin-bottom:6px}
+.evl{display:flex;flex-wrap:wrap;gap:8px}.evl a{text-decoration:none}
+.fq{font:700 13px var(--mono);text-align:center!important}.fq.q2{color:#FF5A54}.fq.q1{color:#FFA028}.fq.q0{color:#6E6E6E}
+.fin tr[data-t],#age tr[data-t],#flist tr[data-t]{cursor:pointer}.fin tr[data-t]:hover td,#age tr[data-t]:hover td{background:var(--card)}
+.log{padding-left:20px;max-width:90ch}.log li{margin-bottom:10px;font-size:14.5px}.log b{font-family:var(--mono);color:var(--orange);font-weight:500}
+.mnav{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 4px}
+.mart{border-top:1px solid var(--line);padding-top:20px;margin-top:24px;max-width:920px;scroll-margin-top:60px}
+.mart h3{font-size:20px;color:#fff;margin:0 0 8px}
+.mart h4{font-size:15px;color:var(--orange);margin:18px 0 6px}
+.mart p,.mart li{font-size:15px}.mart ul{padding-left:20px}
+.formula{font-family:var(--mono);font-size:13.5px;line-height:1.7;background:#0B0B0B;border:1px solid var(--line);padding:10px 12px;overflow-x:auto;white-space:pre-wrap}
+.gloss dl{display:grid;grid-template-columns:minmax(120px,200px) 1fr;gap:10px 20px;margin:0}
+.gloss dt{font-weight:700}.gloss dd{margin:0}
+.dd td{white-space:normal;text-align:left;font-size:13.5px}.dd td:first-child{font-family:var(--mono);white-space:nowrap}.dd th{text-align:left}
+.tmctl{display:flex;gap:10px;align-items:center;font-size:13.5px;margin:0 0 10px;color:var(--mute)}
+.tmctl select{min-height:36px;background:#0B0B0B;color:var(--ink);border:1px solid var(--line);padding:4px 8px;font-size:14px}
+.cfig.tm{height:520px}
+.term .q{color:#A6A6A6}
+@media(max-width:760px){.tsearch input{width:150px}.cfig.tm{height:440px}.gloss dl{grid-template-columns:1fr;gap:2px}.gloss dd{margin-bottom:10px}.titlerow .actions{width:100%}}
+@media(max-width:600px){.drawer{width:100vw;border-left:0}.dwin{padding:0 14px 24px}.clocks{gap:4px 16px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+#clocks .stale,#clocks .stale b{color:#FFA028}
+</style></head><body>
+<header class="hdr"><div class="wrap">
+<div class="brandrow"><span class="logo"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="16" y="20" width="16" height="11" rx="2" fill="#B9B4F0"/><rect x="16" y="36" width="16" height="11" rx="2" fill="#B9B4F0"/><rect x="16" y="52" width="16" height="11" rx="2" fill="#B9B4F0"/><rect x="16" y="68" width="16" height="11" rx="2" fill="#B9B4F0"/><line x1="40" y1="50" x2="78" y2="22" stroke="#FFFFFF" stroke-width="13" stroke-linecap="round"/><line x1="40" y1="50" x2="78" y2="78" stroke="#E8468A" stroke-width="13" stroke-linecap="round"/></svg>KauserOS</span><span class="tag">RESEARCH TERMINAL · AI SUPPLY CHAIN</span></div>
+<div class="titlerow">
+<div><h1>AI Supply Chain Pulse</h1><p class="tagline">Accounting quality, capital flows and market behaviour across the AI supply chain.</p></div>
+<div class="actions"><button class="btn" id="bAll" disabled>Refresh to today</button><button class="btn alt" id="bMkt" disabled>Prices only</button><button class="btn alt" id="bSec" disabled>SEC filing scan</button></div>
+</div>
+<p class="status" id="status" role="status"></p>
+<div class="clocks" id="clocks" aria-label="Data freshness"></div>
+</div></header>
+<div class="disc"><div class="wrap"><b>For academic and research purposes only.</b> Not investment advice. Scores are screening signals from public filings, not findings of wrongdoing.</div></div>
+
+<nav class="tabs" aria-label="Research views"><div class="wrap" role="tablist" id="tabs">
+<button role="tab" data-view="overview" aria-selected="true">Overview</button><button role="tab" data-view="screener" aria-selected="false">Screener</button><button role="tab" data-view="sectors" aria-selected="false">Sectors</button><button role="tab" data-view="quality" aria-selected="false">Earnings quality</button><button role="tab" data-view="financing" aria-selected="false">Financing</button><button role="tab" data-view="filings" aria-selected="false">Filings</button><button role="tab" data-view="method" aria-selected="false">Methodology</button>
+<span class="tsearch"><input id="gq" type="search" list="cos" placeholder="Find a company" aria-label="Find a company by ticker or name"><datalist id="cos"></datalist></span>
+</div></nav>
+
+<main>
+<!-- ============ OVERVIEW ============ -->
+<section class="view" id="v-overview" data-view="overview">
+<div class="band"><div class="wrap">
+<p class="kicker">Overview</p>
+<h2 id="title">Loading</h2>
+<p class="lead" id="dek"></p>
+<div class="kpis" id="kpis"></div>
+<p class="kfoot" id="kfoot"></p>
+<h3 class="sech" style="margin-top:28px">Daily brief</h3>
+<p class="q">Built from this snapshot. Each item gives the fact, when it applies and what it does not tell you.</p>
+<div class="brief" id="brief"></div>
+</div></div>
+
+<div class="band" style="padding-top:0"><div class="wrap">
+<h3 class="sech" id="mapTitle">Accounting signals against the price trend</h3>
+<p class="q">Question: which companies combine elevated accounting signals with a rising or a falling share price?</p>
+<div class="grid2">
+<div class="fig" id="figWrap"><svg id="map" role="img" aria-label="Scatter chart. Accounting score from 0 to 100 across, price against its 200-day average up the side, bubble area by market value."></svg><div class="tip" id="tip"></div></div>
+<aside class="panel" id="act" aria-label="Research priorities"></aside>
+</div>
+<div class="legend sm"><span><i class="dot R"></i> Elevated, 40 and over</span><span><i class="dot A"></i> Monitor, 20 to under 40</span><span><i class="dot G"></i> Lower, under 20</span><span>Bubble area shows market value</span><span>The white line marks the 200-day average</span></div>
+<p class="src" id="mapSrc"></p>
+<div class="tell"><p><b>What this shows.</b> Where the accounting signals and the price trend point the same way, and where they point different ways.</p><p><b>What it does not show.</b> A price above its 200-day average does not prove the market has missed the risk. A price below it does not prove the risk is priced.</p></div>
+</div></div>
+
+<div class="band guide"><div class="wrap">
+<details class="about" id="aboutBox" open><summary><h3 class="sech" style="margin:0">New here? The 60-second guide</h3><span class="tog">Hide</span></summary>
+<div class="cards3">
+<div class="card"><h3>What it does</h3><p>It reads each company's own SEC filings and runs 13 forensic accounting tests. Each test looks for one way reported profit can run ahead of the business, such as customers paying later or profit that never turns into cash. The results roll up into an accounting score from 0 to 100.</p></div>
+<div class="card"><h3>How to read a score</h3><p>Higher means more of the tests flagged. Elevated is 40 and over, Monitor is 20 to under 40 and Lower is under 20. A provisional tag means 7 or fewer tests had the data to run. Every score shows how many tests ran.</p></div>
+<div class="card"><h3>What it does not tell you</h3><p>It does not forecast share prices, fraud or bankruptcy. A lower score means fewer signals were observed, not that the accounts are audited clean. The screen has not been back-tested on this universe.</p></div>
+</div>
+<p style="margin-top:14px"><button type="button" class="tbtn" data-goto="method">Read the methodology</button> <button type="button" class="tbtn" data-goto="screener">Open the screener</button></p>
+</details>
+</div></div>
+</section>
+
+<!-- ============ SCREENER ============ -->
+<section class="view" id="v-screener" data-view="screener" hidden>
+<div class="band"><div class="wrap">
+<p class="kicker">Screener</p>
+<h2>Every company, grouped by signal band</h2>
+<p class="lead">Elevated opens first. Tap a company to open its research panel. Tap a column header to sort inside each band. Tests shows how many of the 13 tests had the data to run.</p>
+<div class="presets" id="presets" role="group" aria-label="Preset screens"></div>
+<div class="filters">
+<input id="q" type="search" placeholder="Ticker or name" aria-label="Search the screener">
+<select id="fSl" aria-label="Sector group"><option value="">All sector groups</option></select>
+<select id="fV" aria-label="Signal band"><option value="">All bands</option><option>Elevated</option><option>Monitor</option><option>Lower</option><option>Insufficient data</option></select>
+<select id="fQ" aria-label="Signal and trend"><option value="">All signal and trend groups</option></select>
+</div>
+<details class="more" id="moreF"><summary>More filters <span id="moreN"></span></summary><div class="filters">
+<label><input type="checkbox" id="fP"> Provisional scores</label>
+<label><input type="checkbox" id="fA"> Financing assessed</label>
+<label><input type="checkbox" id="fO"> Off balance sheet 15%+ of assets</label>
+<label><input type="checkbox" id="fB"> M-score above −1.78</label>
+<label><input type="checkbox" id="fD"> 30%+ below 52-week high</label>
+<label><input type="checkbox" id="fM"> Magnificent 7 and SpaceX</label>
+<label><input type="checkbox" id="fS"> Named in the fund letter</label>
+<label><input type="checkbox" id="fF"> SEC filing flags</label>
+</div></details>
+<div class="tools"><button type="button" class="tbtn" id="gOpen">Open all bands</button><button type="button" class="tbtn" id="gClose">Close all bands</button><button type="button" class="tbtn" id="cols" aria-pressed="false">Show all columns</button><button type="button" class="tbtn" id="fClear">Clear filters</button><button type="button" class="tbtn" id="csv">Export CSV</button></div>
+<p class="scope" id="scope" aria-live="polite"></p>
+<details class="colguide"><summary>What the columns mean</summary><dl>
+<div><dt>Band</dt><dd>Signal band from the accounting score. A Prov. tag means 7 or fewer tests ran.</dd></div>
+<div><dt>Acct score</dt><dd>Accounting score, 0 to 100, from the tests that ran.</dd></div>
+<div><dt>Tests</dt><dd>How many of the 13 tests had the data to run.</dd></div>
+<div><dt>Financing</dt><dd>Score on the eight circular-financing questions, 0 to 100. n/a means not assessed, not cleared.</dd></div>
+<div><dt>Composite</dt><dd>70% accounting plus 30% financing, for the 14 assessed companies only. Shown for reference. It does not set the band.</dd></div>
+<div><dt>Reds</dt><dd>How many tests failed outright.</dd></div>
+<div><dt>Off-BS</dt><dd>Leases not yet started, guarantees and off-balance-sheet vehicles as a share of total assets.</dd></div>
+<div><dt>Day, YTD</dt><dd>Price move in the last session and since 1 January.</dd></div>
+<div><dt>Since score</dt><dd>Price move since the scores were last run.</dd></div>
+<div><dt>Off 52w high, Off ATH</dt><dd>Distance below the 52-week high and the all-time high.</dd></div>
+<div><dt>vs 50d, vs 200d</dt><dd>Price against its 50-day and 200-day averages.</dd></div>
+<div><dt>RSI</dt><dd>Momentum from 0 to 100.</dd></div>
+<div><dt>Short %</dt><dd>Shares sold short as a share of float. Reported twice a month.</dd></div>
+<div><dt>To target</dt><dd>Gap to the average analyst price target.</dd></div>
+<div><dt>SEC</dt><dd>New means a 10-Q or 10-K filed since scoring. Flag means an amended filing or a late notice.</dd></div>
+</dl></details>
+<div class="scroll"><table id="tbl" class="compact"><thead><tr id="th"></tr></thead><tbody id="tb"></tbody></table></div>
+<p class="sm mute" id="cnt"></p>
+</div></div>
+</section>
+
+<!-- ============ SECTORS ============ -->
+<section class="view" id="v-sectors" data-view="sectors" hidden>
+<div class="band term"><div class="wrap">
+<p class="kicker">Sectors and supply chain</p>
+<h2>Where the market value and the signals sit</h2>
+<p class="lead">Each box is a company, sized by market value and grouped by its part of the AI supply chain. Switch the colour between the price move and the accounting score.</p>
+<div class="tgrid">
+<figure class="chart wide"><h3 id="c10t"></h3><p class="q">Question: how is market value spread across the supply chain, and how did each part move?</p>
+<div class="tmctl"><label for="tmM">Colour by</label><select id="tmM"><option value="chg">Last session move</option><option value="ytd">Move this year</option><option value="acc">Accounting score</option></select></div>
+<div class="cfig tm"><svg id="c10" role="img" aria-label="Treemap of market value by sector group and company"></svg></div><p class="sub" id="c10l"></p><p class="src">Source: StockAnalysis market values and prices, SEC EDGAR XBRL. KauserOS analysis. <span class="asof"></span></p></figure>
+<figure class="chart"><h3>Average accounting score by sector group</h3><p class="sub">Bars are full at a score of 60, so the gaps between groups stay visible. Elevated counts the companies at 40 or more. YTD is the median price move this year. Tap a group to filter the screener.</p><div class="bars" id="sleeves"></div><p class="src">Source: SEC EDGAR XBRL. Unweighted averages of scored companies. <span class="asof"></span></p></figure>
+<figure class="chart"><h3 id="c5t"></h3><p class="sub">Total market value of the companies in each signal band, in trillions of dollars. Market value in a band is not money at risk.</p><div class="cfig short"><svg id="c5" role="img" aria-label="Market value by signal band"></svg></div><p class="src">Source: StockAnalysis market values. KauserOS analysis. <span class="asof"></span></p></figure>
+<figure class="chart wide"><h3 id="c3t"></h3><p class="sub">Share of companies in each sector group that fail each test outright. Brighter red means more failures. Empty cells mean no company in the group reports the data.</p><div class="cfig"><svg id="c3" role="img" aria-label="Heatmap of test failures by sector"></svg></div><p class="src">Source: SEC EDGAR XBRL filings. KauserOS analysis. <span class="asof"></span></p></figure>
+<figure class="chart wide"><h3 id="c7t"></h3><p class="sub">The Magnificent 7 and SpaceX side by side. SpaceX has fewer than three years of filings, so it has a financing score but no accounting score yet. Anthropic joins once its first 10-Q is filed.</p><div class="cfig"><svg id="c7" role="img" aria-label="Magnificent 7 and SpaceX comparison"></svg></div><p class="src">Source: SEC EDGAR XBRL filings, StockAnalysis. KauserOS analysis. <span class="asof"></span></p></figure>
+</div>
+</div></div>
+</section>
+
+<!-- ============ EARNINGS QUALITY ============ -->
+<section class="view" id="v-quality" data-view="quality" hidden>
+<div class="band term"><div class="wrap">
+<p class="kicker">Earnings quality</p>
+<h2>What drives the accounting signals</h2>
+<p class="lead">How the scores are spread, which tests fire most, and how the signals sit against the price and short interest.</p>
+<div class="tgrid">
+<figure class="chart"><h3 id="c1t"></h3><p class="sub">How many companies sit at each accounting score, in steps of 5. Unscored companies are left out. The dashed line is the median. The red zone starts at 40.</p><div class="cfig"><svg id="c1" role="img" aria-label="Histogram of composite scores"></svg></div><p class="src">Source: SEC EDGAR XBRL filings. KauserOS analysis. <span class="asof"></span></p></figure>
+<figure class="chart"><h3>Which tests fire</h3><p class="sub">Share of scored companies failing each test. Red is a clear fail, amber a borderline one. Grey means the company does not report the data, which is not a pass.</p><div class="bars" id="testsBar"></div><p class="src">Source: SEC EDGAR XBRL. <span class="asof"></span></p></figure>
+<figure class="chart"><h3 id="c2t"></h3><p class="sub">Each dot is one company's share price move this year, grouped by signal band. The white bar is the median. Moves above +200% are drawn at the top edge.</p><div class="cfig"><svg id="c2" role="img" aria-label="Year-to-date returns by signal band"></svg></div><p class="src">Source: StockAnalysis, SEC EDGAR. KauserOS analysis. <span class="asof"></span></p></figure>
+<figure class="chart"><h3 id="c4t"></h3><p class="sub">Accounting score against short interest. The shaded corner holds elevated companies with short interest above 15% of float. Short interest is reported twice a month, so it lags.</p><div class="cfig"><svg id="c4" role="img" aria-label="Score against short interest"></svg></div><p class="src">Source: StockAnalysis short interest, SEC EDGAR. KauserOS analysis. <span class="asof"></span></p></figure>
+<figure class="chart wide"><h3 id="c6t"></h3><p class="sub">Each line runs from the 52-week low to the 52-week high. The dot is today's price and the white tick is the 200-day average. Elevated companies only, highest score first.</p><div class="cfig"><svg id="c6" role="img" aria-label="52-week range for flagged names"></svg></div><p class="src">Source: StockAnalysis. KauserOS analysis. <span class="asof"></span></p></figure>
+</div>
+</div></div>
+<div class="band"><div class="wrap">
+<h3 class="sech">The 13 tests in plain English</h3>
+<p class="q">Amber and red are the thresholds for a borderline and a clear fail. Weight sets how much each test counts. The weights add up to 100.</p>
+<div class="scroll"><table class="gl stack"><thead><tr><th>Test</th><th>What it measures</th><th>Why it matters</th><th>Amber</th><th>Red</th><th>Weight</th></tr></thead><tbody id="gloss"></tbody></table></div>
+</div></div>
+<div class="band" id="enron"><div class="wrap">
+<p class="kicker">Earnings quality · the Enron test</p>
+<h2>The Enron test: M-score tracker</h2>
+<div class="story">
+<p>In the spring of 1998, six students in Charles Lee's accounting class at Cornell ran Enron through the Beneish M-score, one of the 13 tests in this screen. It flagged possible earnings manipulation, and they recommended selling. At the time, Wall Street analysts were still saying buy. Enron filed for bankruptcy in December 2001.</p>
+<p><b>A red flag isn't proof. But it is the moment to start reading, not the moment to explain it away.</b></p>
+<p class="src">Source: The Cornell Daily Sun, 29 January 2007. Beneish (1999), Financial Analysts Journal.</p>
+</div>
+<p class="mute sm">The M-score folds eight ratios from two years of accounts into one number. Above −1.78 a company looks like the manipulators in Beneish's original sample. From −2.22 to −1.78 is a grey zone. Below −2.22 it does not. Fast growth alone lifts the score, so the tracker also shows it with the growth term taken out.</p>
+<div class="kpis" id="mk"></div>
+<p class="dek2" id="mdek"></p>
+<figure class="chart wide mchart"><h3 id="c8t"></h3><p class="sub">Each dot is one company's M-score on its last fiscal year against the year before. The red zone starts at −1.78 and the amber band is the grey zone. Scores beyond the edges are drawn at the edge.</p><div class="cfig"><svg id="c8" role="img" aria-label="M-score for every company"></svg></div><p class="src">Source: SEC EDGAR XBRL filings. KauserOS analysis.</p></figure>
+<h3 class="h3">Tracker: every company at or above the grey zone</h3>
+<p class="mute sm">Three readings per company. Prior year compares the two fiscal years before the last. Last fiscal year is the reading the screen scores. Latest 12 months compares the twelve months to the last 10-Q with the last fiscal year, so it moves first. Main driver is the ratio that adds most to the score. Receivables outgrowing sales and profit ahead of cash point at the books. Fast sales growth on its own points at the business. Tap a row to open its research panel.</p>
+<div class="scroll"><table class="mtr stack"><thead><tr><th>Company</th><th>Prior year</th><th>Last fiscal year</th><th>Latest 12 months</th><th>Trend</th><th>Growth taken out</th><th>Main driver</th><th>Band</th><th>YTD</th></tr></thead><tbody id="mtb"></tbody></table></div>
+</div></div>
+</section>
+
+<!-- ============ FINANCING ============ -->
+<section class="view" id="v-financing" data-view="financing" hidden>
+<div class="band"><div class="wrap">
+<p class="kicker">Circular financing</p>
+<h2>Who funds whom, and what sits off the balance sheet</h2>
+<p class="lead">Eight questions test whether a company's own money comes back to it as revenue, through equity stakes, loans, guarantees or leases. Each answer is read from filings and dated research. A strategic stake or a signed lease is not wrong in itself. The questions ask how much of the business depends on it.</p>
+<div class="kpis" id="fk"></div>
+<p class="kfoot" id="fkfoot"></p>
+<h3 class="sech" style="margin-top:26px">The eight questions</h3>
+<ol class="qs sm">
+<li>A customer is also an investee, so equity flows back as revenue.</li>
+<li>The company lends to, backstops or guarantees a customer or partner.</li>
+<li>An off-balance-sheet joint venture or vehicle holds assets the company uses.</li>
+<li>Backlog depends on one AI lab that must keep raising money to pay.</li>
+<li>Gains on AI stakes are counted inside reported earnings.</li>
+<li>Capex or purchase commitments are large against revenue.</li>
+<li>Leases are signed but not yet on the balance sheet.</li>
+<li>The maximum exposure on guarantees is large against shareholders' equity.</li>
+</ol>
+<h3 class="sech" style="margin-top:22px">Assessed companies</h3>
+<p class="q">0 means no evidence found in the sources reviewed, 1 present and moderate, 2 present and large. Tap a row for the evidence.</p>
+<div class="scroll"><table class="fin" id="fin"></table></div>
+<div class="tgrid" style="margin-top:28px">
+<figure class="chart wide"><h3 id="c9t"></h3><p class="sub">What each company has committed to outside its balance sheet, as a share of its reported total assets. Orange is leases signed but not yet started, red is guarantees of other companies' obligations and blue is off-balance-sheet vehicles. Dashed lines mark 15% and 50%. The dot is the company's signal band on the books.</p><div class="cfig"><svg id="c9" role="img" aria-label="Off-balance-sheet commitments by company"></svg></div><p class="src">Source: company 10-Q, 10-K and 20-F notes, read by hand with a quote for every amount. KauserOS analysis. <span class="asof"></span></p></figure>
+</div>
+</div></div>
+<div class="band" id="aitrade" style="background:var(--pink);color:var(--pinkink)"><div class="wrap">
+<h3 class="sech">How one AI-focused fund is positioned</h3>
+<p class="q">From the fund's latest investor letter. Each chip shows the company's accounting band, its score and its move this year. The names worth a second look are those where the fund's view and the accounting band disagree.</p>
+<div class="lanes" id="lanes"></div>
+</div></div>
+</section>
+
+<!-- ============ FILINGS ============ -->
+<section class="view" id="v-filings" data-view="filings" hidden>
+<div class="band"><div class="wrap">
+<p class="kicker">Filings and changes</p>
+<h2>What is new since the last score</h2>
+<p class="lead">Accounting scores change only when filings change. This view shows what has been filed since scoring, how old each score's data is, and what changed in each release of the model.</p>
+<div class="kpis" id="flk"></div>
+<h3 class="sech" style="margin-top:26px">Filings since scoring</h3>
+<div id="flist"></div>
+<h3 class="sech" style="margin-top:26px">Data age</h3>
+<p class="q">The latest period behind each score, oldest first. Companies that file only an annual report, such as 20-F filers, age fastest.</p>
+<div class="scroll"><table id="age"></table></div>
+<h3 class="sech" style="margin-top:26px">Release log</h3>
+<p class="q">Model changes are kept apart from data changes, so a moved score can be traced to its cause.</p>
+<ol class="log">
+<li><b>2 Dec 2026 · Model 2.1.</b> Signal bands now rest on the accounting score alone. The 70/30 composite is shown beside it for the 14 assessed companies. Broadcom moved from Monitor to Elevated, from a composite of 35.7 to an accounting score of 40.2. Micron moved from Lower to Monitor, from 17.6 to 22.4. Scores built on 7 or fewer tests are tagged provisional. Page renamed AI Supply Chain Pulse. No company data changed.</li>
+<li><b>1 Dec 2026 · Data.</b> Monthly re-score. No new 10-Q or 10-K, so no score moved. Off-balance-sheet column added, read by hand from each latest filing. Oracle's financing answer on leases not yet started moved from 0 to 2.</li>
+<li><b>30 Nov 2026 · Display.</b> Enron M-score tracker and bands in the screener added.</li>
+<li><b>28 Nov 2026 · Model 2.0.</b> First published release. 109 companies scored on 13 tests, 14 assessed for circular financing.</li>
+</ol>
+</div></div>
+</section>
+
+<!-- ============ METHODOLOGY ============ -->
+<section class="view" id="v-method" data-view="method" hidden>
+<div class="band"><div class="wrap">
+<p class="kicker">Methodology and sources</p>
+<h2>How the model works, at three depths</h2>
+<div class="mnav"><button type="button" class="tbtn" data-jump="m-quick">60-second guide</button><button type="button" class="tbtn" data-jump="m-analyst">Analyst methodology</button><button type="button" class="tbtn" data-jump="m-tech">Technical reference</button><button type="button" class="tbtn" data-jump="m-dict">Data dictionary</button><button type="button" class="tbtn" data-jump="m-gloss">Glossary</button><button type="button" class="tbtn" data-jump="m-src">Sources and corrections</button></div>
+
+<article class="mart" id="m-quick">
+<h3>The 60-second guide</h3>
+<p>The page covers 111 companies across the AI supply chain, from chip designers and memory makers to data-centre landlords, power producers and software. 109 have enough filings to score.</p>
+<p>For each one, 13 tests read the company's own SEC filings. Each test looks for one way reported profit can run ahead of the business. The results roll up into an accounting score from 0 to 100. Higher means more tests flagged.</p>
+<p>The score sets a signal band. Elevated is 40 and over. Monitor is 20 to under 40. Lower is under 20. Insufficient data means fewer than three years of filings.</p>
+<p>Fourteen companies also have a financing score, from eight questions on whether their own money comes back to them as revenue. It sits beside the accounting score and does not change the band.</p>
+<p>A score is a reason to read the filings first. It is not a finding of misconduct and it is not a share price forecast.</p>
+</article>
+
+<article class="mart" id="m-analyst">
+<h3>Analyst methodology</h3>
+<h4>The thesis</h4>
+<p>The AI build-out is being paid for in ways that headline earnings can hide. Some suppliers fund their own customers, so their equity or loans come back to them as revenue. Others make accounting choices that move profit ahead of cash.</p>
+<p>Both tend to show in the filings before they show in the results. The screen applies one forensic rulebook to the whole supply chain so a reader knows where to start reading.</p>
+<h4>Four steps</h4>
+<p><b>1. Score the books.</b> Thirteen tests from the Chicago Booth earnings-quality course and the academic papers behind it. They cover receivables, deferred revenue, inventory, payables, depreciation, accruals, one-off gains, customer prepayments, goodwill and the Beneish M-score.</p>
+<p><b>2. Assess circular financing.</b> Eight questions for the 14 companies with researched evidence. This gives a separate financing score.</p>
+<p><b>3. Add the market context.</b> Price trend, drawdown and short interest sit beside the scores. They never change them.</p>
+<p><b>4. Look off the balance sheet.</b> Leases signed but not started, guarantees of others' debts and off-balance-sheet vehicles, as a share of total assets. Read by hand from each company's latest filing.</p>
+<h4>Assumptions and limits</h4>
+<ul>
+<li><b>Filings are taken as tagged.</b> Every input is the company's own XBRL as filed with the SEC. A tagging error flows into the score. Restated figures replace the originals.</li>
+<li><b>One rulebook for every company.</b> The same thresholds apply to a chip designer, a utility and a bitcoin miner. A fast-growing, capex-heavy business trips some tests for honest reasons. Sector baselines have not been built yet.</li>
+<li><b>Thresholds are not fitted to this universe.</b> The cut-offs come from the course and the papers behind each test, such as Sloan (1996) and Beneish (1999).</li>
+<li><b>A test that cannot run drops out.</b> The score then rests on the tests that ran. A score from 5 tests is weaker evidence than one from 13, which is why each score shows its test count and the provisional tag.</li>
+<li><b>Some tests overlap.</b> Accruals, the profit-above-cash streak and the M-score's accruals term measure related things. So do receivable days and the M-score's receivables index. The weights have not been sensitivity-tested yet.</li>
+<li><b>Financing coverage is partial.</b> 14 of 111 companies are assessed. Not assessed means no view, not a clean result.</li>
+<li><b>Filings lag.</b> The latest quarter is the last 10-Q on file. A quarter announced but not yet filed is not in the score.</li>
+<li><b>Market data is a snapshot.</b> Prices are as of the time in the header. Short interest is reported twice a month.</li>
+<li><b>Not validated here.</b> No back-test has been run on this universe. Evidence on predictive power comes from the original papers, not from this screen.</li>
+<li><b>Out of scope.</b> Banks, insurers, brokers, private companies and companies that do not file with the SEC.</li>
+</ul>
+</article>
+
+<article class="mart" id="m-tech">
+<h3>Technical reference · model 2.1</h3>
+<h4>Test signals</h4>
+<p>Each test i gives a signal s<sub>i</sub> of 0 (pass), 1 (amber) or 2 (red) against the thresholds in the Earnings quality view. A test with missing inputs gives no signal.</p>
+<h4>Accounting score</h4>
+<div class="formula">A = 100 × Σ (w_i × s_i) ÷ (2 × Σ w_i)     summed over the tests that ran
+weights w: T1 10, T2 6, T3 6, T4 6, T5 6, T6 6, T7 10, T8 6, T9 10, T10 8, T11 6, T12 10, T13 10 (total 100)
+points from test i = 100 × w_i × s_i ÷ (2 × Σ w_i), so the points add up to A</div>
+<h4>Coverage</h4>
+<div class="formula">tests run = count of tests with a signal, out of 13
+weighted coverage = Σ w_i over the tests that ran, out of 100
+provisional = 7 or fewer tests ran</div>
+<h4>Signal band</h4>
+<div class="formula">Elevated            A ≥ 40
+Monitor             20 ≤ A &lt; 40
+Lower               A &lt; 20
+Insufficient data   fewer than three fiscal years in XBRL, or no test ran
+The band uses A at full precision. Displays round to one decimal.</div>
+<h4>Financing and composite</h4>
+<div class="formula">financing score R = 100 × Σ q_j ÷ 16     eight questions, each 0, 1 or 2
+composite C = 0.7 × A + 0.3 × R         only where both exist; reference only since model 2.1</div>
+<h4>Beneish M-score</h4>
+<div class="formula">M = −4.84 + 0.920 DSRI + 0.528 GMI + 0.404 AQI + 0.892 SGI + 0.115 DEPI − 0.172 SGAI + 4.679 TATA − 0.327 LVGI
+growth taken out = M − 0.892 × (SGI − 1), the same as setting SGI to 1</div>
+<p>DSRI, SGI and TATA are required. Where GMI, AQI, DEPI, SGAI or LVGI cannot be built, that index is set to 1, which is neutral. The company panel marks each imputed index. The −1.78 and −2.22 lines are this model's policy. Beneish (1999) shows the right cut-off depends on the relative cost of missing a manipulator and of a false alarm. The growth-taken-out version is a diagnostic. It has not been validated against either line.</p>
+<h4>Periods and data lineage</h4>
+<p>Inputs are XBRL companyfacts from data.sec.gov. Annual values come from 10-K and 20-F filings for the last three fiscal years. Twelve-month values are the last fiscal year plus the current year to date minus the prior year to date, from the latest 10-Q. Where a fact was restated, the latest filing wins. Quarter tests compare the latest quarter with the same quarter a year earlier. The latest-12-months M-score overlaps the last fiscal year, so it shows direction only.</p>
+<h4>Refresh cadence</h4>
+<p>The full re-score runs on the first business day of each month. Prices are captured at that run. The off-balance-sheet column and the financing answers are updated when new evidence is read, and the header shows the date. Price moves never change an accounting score.</p>
+<div class="owner" hidden><h4>Owner view refresh costs</h4><p>In Claude, Prices only uses one Firecrawl call, about 5 credits. The SEC filing scan reads the EDGAR daily index from the scoring date, one call per filing day, up to 12 days a click. Public visitors never see or pay for these calls.</p></div>
+</article>
+
+<article class="mart" id="m-dict">
+<h3>Data dictionary</h3>
+<p class="q">The fields in the CSV export, in order.</p>
+<div class="scroll"><table class="dd"><thead><tr><th>Field</th><th>Meaning</th><th>Source</th></tr></thead><tbody id="dict"></tbody></table></div>
+</article>
+
+<article class="mart gloss" id="m-gloss">
+<h3>Glossary</h3>
+<dl>
+<dt>Accruals</dt><dd>Profit recorded before the cash arrives. Measured here as net income minus operating cash flow, scaled by total assets.</dd>
+<dt>Accounting score</dt><dd>The weighted share of the worst possible result across the tests that ran, from 0 to 100.</dd>
+<dt>Signal band</dt><dd>Elevated, Monitor, Lower or Insufficient data, set by the accounting score.</dd>
+<dt>Provisional</dt><dd>A score built on 7 or fewer of the 13 tests.</dd>
+<dt>Financing score</dt><dd>The answer to eight circular-financing questions, from 0 to 100. Assessed for 14 companies.</dd>
+<dt>Composite</dt><dd>70% accounting plus 30% financing. Shown for the 14 assessed companies. It does not set the band.</dd>
+<dt>Off balance sheet</dt><dd>Leases signed but not started, guarantees of others' debts and the unrecorded part of vehicles and joint ventures, as a share of total assets.</dd>
+<dt>XBRL</dt><dd>The tagged data that companies file with the SEC alongside their reports.</dd>
+<dt>10-K, 10-Q, 20-F</dt><dd>Annual report, quarterly report, and annual report from a foreign filer. A /A suffix marks an amendment. NT 10-Q or NT 10-K is a notice that a report will be late.</dd>
+<dt>TTM</dt><dd>Trailing twelve months, ending at the latest 10-Q.</dd>
+<dt>Beneish M-score</dt><dd>An eight-ratio model built from companies caught manipulating earnings. Higher is more like those companies.</dd>
+<dt>200-day average</dt><dd>The average closing price over the last 200 trading days. Price above it is a common definition of an uptrend.</dd>
+<dt>RSI</dt><dd>Relative strength index. A momentum gauge from 0 to 100.</dd>
+<dt>YTD</dt><dd>Price move since the last close of the previous year.</dd>
+<dt>Short interest</dt><dd>Shares sold short as a share of the shares available to trade. Reported twice a month.</dd>
+<dt>Market value</dt><dd>Share price times shares outstanding, from StockAnalysis.</dd>
+<dt>Drawdown</dt><dd>How far the price sits below its 52-week or all-time high.</dd>
+</dl>
+</article>
+
+<article class="mart" id="m-src">
+<h3>Sources and corrections</h3>
+<p>SEC EDGAR XBRL companyfacts and the EDGAR daily index. Company 10-K, 10-Q and 20-F filings for the off-balance-sheet and financing evidence. StockAnalysis screener data for prices, averages, short interest and targets. Sloan (1996), The Accounting Review. Beneish (1999), Financial Analysts Journal. The Cornell Daily Sun (2007) on the Enron class report. The course material is used for teaching reference. It does not imply endorsement by Chicago Booth.</p>
+<p>Spotted an error? Send the ticker, the figure and where you saw it to RoSoft Notes on Substack or X. Corrections go in the release log with the date.</p>
+</article>
+</div></div>
+</section>
+</main>
+
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" hidden role="dialog" aria-modal="true" aria-labelledby="dwT"><div class="dwin">
+<div class="dwhead"><div><h2 id="dwT"></h2><p id="dwS"></p></div><div class="btns"><button type="button" class="tbtn" id="dwLink">Copy link</button><button type="button" class="tbtn" id="dwX">Close</button></div></div>
+<div id="dwB"></div>
+</div></aside>
+<div class="ttip" id="ttip"></div>
+
+<footer class="band foot"><div class="wrap credit">
+<div><p class="brand logo" style="font-size:24px"><svg viewBox="0 0 100 100" aria-hidden="true"><rect x="16" y="20" width="16" height="11" rx="2" fill="#B9B4F0"/><rect x="16" y="36" width="16" height="11" rx="2" fill="#B9B4F0"/><rect x="16" y="52" width="16" height="11" rx="2" fill="#B9B4F0"/><rect x="16" y="68" width="16" height="11" rx="2" fill="#B9B4F0"/><line x1="40" y1="50" x2="78" y2="22" stroke="#F3F2FA" stroke-width="13" stroke-linecap="round"/><line x1="40" y1="50" x2="78" y2="78" stroke="#E8468A" stroke-width="13" stroke-linecap="round"/></svg>KauserOS</p><p>The AI-native intelligence platform for investment managers. Built with research from RoSoft Ventures.</p><p class="sm fine">For academic and research purposes only. Nothing here is investment advice or a recommendation. Data comes from SEC filings and third-party market feeds and may contain errors.</p></div>
+<nav class="links" aria-label="RoSoft Ventures"><a id="lnSub" href="__SUBSTACK__">RoSoft Notes on Substack</a><a id="lnX" href="__XURL__">Follow on X</a><a id="lnLi" href="__LINKEDIN__">RoSoft Ventures on LinkedIn</a></nav>
+</div></footer>
+
+<script type="application/json" id="d">__DATA__</script>
+<script>
+{
+const BASE=JSON.parse(document.getElementById('d').textContent);
+let SCORED_AT='__SCORED__';const BASE_AT=__MKTAT__;
+const WEB=!(window.claude&&window.claude.use);
+const DATA_URL=new URLSearchParams(location.search).get('data')||'data.json';
+const TN=['Receivable days','Deferred revenue days','Pull-forward pattern','Inventory vs margin','Payable days','Depreciation rate','Accruals (Sloan)','Profit above cash','Non-core gains','Customer prepayments','Goodwill jump','Beneish M-score','M-score ex growth'];
+const GL=[
+['How long customers take to pay, latest quarter against the same quarter a year ago','Rising days can mean sales booked early, or to customers who cannot pay','+10%','+25%',10],
+['Cash collected in advance for future work, in days of revenue, last fiscal year','Falling days can mean future revenue is being pulled into today','−10%','−25%',6],
+['Receivable days up and deferred revenue days down at the same time','The classic pattern of revenue pulled forward','','Both',6],
+['Inventory days against the same quarter a year ago','Stock piling up while margin rises can mean costs parked on the balance sheet','+15%','+15% and margin up',6],
+['How long the company takes to pay its suppliers','Paying suppliers later flatters operating cash flow','+25%','+50%',6],
+['Depreciation as a share of property and equipment, last fiscal year','A falling rate writes assets off more slowly and lifts profit','−10%','−20%',6],
+['Net income minus operating cash flow, as a share of assets, last 12 months','Profit not backed by cash tends to reverse later','Above 0%','5% or more',10],
+['How many recent periods net income beat operating cash flow','A gap that persists is the Sloan warning sign','2 periods','3 or more',6],
+['Gains outside operations as a share of pretax profit, last 12 months','Investment gains and one-offs do not repeat','10%','25%',10],
+['Rise in deferred revenue as a share of operating cash flow','Cash flow propped up by customers paying early','15%','30%',8],
+['Growth in goodwill on the prior fiscal year','A recent deal gives room to reset reserves and flatter later profit','+25%','+50%',6],
+['An eight-ratio model built from past earnings manipulators','Scores above −1.78 match the profile of known manipulators','−2.22','−1.78',10],
+['The same model with the sales growth term taken out','Checks the flag is not just fast growth','−2.22','−1.78',10]];
+const COLS=['chYTD','ch1y','high52','low52','allTimeHigh','allTimeLow','ma50','ma200','rsi','beta','priceTarget','shortFloat'];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=x=>typeof x==='number'&&isFinite(x);
+const f1=x=>num(x)?x.toFixed(1):'–', f0=x=>num(x)?Math.round(x).toString():'–';
+const pct=(x,d=0)=>num(x)?(x>0?'+':'')+x.toFixed(d)+'%':'–';
+const money=x=>!num(x)?'–':x>=100?x.toFixed(0):x>=1?x.toFixed(2):x.toFixed(4);
+/* ---------- model 2.1: the band rests on the accounting score alone ---------- */
+const W=[10,6,6,6,6,6,10,6,10,8,6,10,10];
+const MODEL='2.1',FIN_AT='1 Dec 2026';
+/* comp holds the banding score (accounting only since model 2.1); cmp keeps the 70/30 composite for the assessed names */
+function prep(rows){return rows.map(r=>{const x={...r};x.cmp=(x.ov!=null&&x.acc!=null&&x.comp!=null)?x.comp:null;x.comp=x.acc??null;
+ x.tr=(x.s||[]).filter(v=>v!=null).length;x.wc=(x.s||[]).reduce((a,v,i)=>a+(v!=null?W[i]:0),0);x.prov=x.comp!=null&&x.tr<=7;return x})}
+const fmtD=ms=>new Date(ms).toLocaleString('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+const fmtDay=s=>{if(!s)return'–';const d=new Date(s+'T12:00:00Z');return isNaN(d)?s:d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})};
+const pts=r=>(r.s||[]).map((v,i)=>v==null||!r.wc?null:100*W[i]*v/(2*r.wc));
+function fv(i,v){return v==null?'n/a':[0,1,3,4,5,8,9,10].includes(i)?pct(v*100):i===6?pct(v*100,1):i===2?(v?'Yes':'No'):i===7?v+' periods':v.toFixed(2)}
+let D=prep(BASE).map(r=>({...r,m0:r.m?{...r.m}:null,sec:[]}));
+let mktAt=BASE_AT, secThrough=null, mcp=null, sortK='comp', sortD=-1, open=null, GS={}, VIEW='overview', CUR=null, lastY=0, PRESET='all';
+const GROUPS=[['Elevated','R','Score 40 and over','Several tests flag. Read the filings first.'],['Monitor','A','Score 20 to under 40','One or two flags. Recheck after the next 10-Q.'],['Lower','G','Score under 20','Few signals observed. Not an audited all-clear.'],['Insufficient data','N','No accounting score','Fewer than three years of filings. Financing and market data only.']];
+const COMPACT_HIDE=['cmp','reds','since','offh','rng','ath','v50','rsi','pt'];
+if(!WEB)try{const s=JSON.parse(localStorage.getItem('shen-pulse-v1')||'null');if(s){for(const r of D){if(s.mkt&&s.mkt[r.t])r.m=s.mkt[r.t];if(s.sec&&s.sec[r.t])r.sec=s.sec[r.t]}mktAt=s.mktAt||mktAt;secThrough=s.secThrough||null}}catch(e){}
+function save(){try{const mkt={},sec={};for(const r of D){if(r.m)mkt[r.t]=r.m;if(r.sec.length)sec[r.t]=r.sec}localStorage.setItem('shen-pulse-v1',JSON.stringify({mkt,sec,mktAt,secThrough}))}catch(e){}}
+const verdict=r=>r.comp==null?'Insufficient data':r.comp>=40?'Elevated':r.comp>=20?'Monitor':'Lower';
+const rag=r=>r.comp==null?'N':r.comp>=40?'R':r.comp>=20?'A':'G';
+const vs200=r=>r.m&&num(r.m.ma200)&&r.m.ma200?(r.m.p/r.m.ma200-1)*100:null;
+const vs50=r=>r.m&&num(r.m.ma50)&&r.m.ma50?(r.m.p/r.m.ma50-1)*100:null;
+const offH=r=>r.m&&num(r.m.h52)?(r.m.p/r.m.h52-1)*100:null;
+const offATH=r=>r.m&&num(r.m.ath)?(r.m.p/r.m.ath-1)*100:null;
+const upT=r=>r.m&&num(r.m.pt)?(r.m.pt/r.m.p-1)*100:null;
+const since=r=>r.m&&r.m0&&num(r.m0.p)?(r.m.p/r.m0.p-1)*100:null;
+const reds=r=>r.s.filter(x=>x===2).length;
+const QN={unpriced:'Elevated, positive price trend',priced:'Elevated, negative price trend',watch:'Monitor band',lowpos:'Lower, positive price trend',lowneg:'Lower, negative price trend',na:'No score or no trend'};
+function quad(r){const y=vs200(r);if(r.comp==null||y==null)return'na';if(r.comp>=40)return y>=0?'unpriced':'priced';if(r.comp>=20)return'watch';return y>=0?'lowpos':'lowneg'}
+function secFlag(r){if(!r.sec.length)return null;const nt=r.sec.find(x=>/^NT/.test(x.form)),am=r.sec.find(x=>/\/A$/.test(x.form)),nw=r.sec.find(x=>/^(10-Q|10-K|20-F)$/.test(x.form));
+ if(nt)return{c:'R',t:'Filed a late-filing notice on '+nt.filed};if(am)return{c:'R',t:'Filed an amended '+am.form.replace('/A','')+' on '+am.filed};if(nw)return{c:'A',t:'Filed a new '+nw.form+' on '+nw.filed+', so the score is due a re-run'};return null}
+function line1(r){const s=(r.note||'').split(/(?<=\.)\s+/);return s.slice(0,2).join(' ')}
+const rel=y=>num(y)?`${Math.abs(y).toFixed(0)}% ${y>=0?'above':'below'} the 200-day`:'no 200-day yet';
+function line2(r){const m=r.m;if(!m)return'No market data.';const y=vs200(r),o=offH(r),v=verdict(r),sh=m.short;let t;
+ if(v==='Insufficient data')t=`No accounting score yet. The price is ${pct(m.ytd)} this year and ${rel(y)}.`;
+ else if(v==='Elevated')t=y>=0?`Elevated signals while the price trades ${rel(y)}. The price trend does not show whether the signals are priced. Start with the tests that failed.`:`Elevated signals and a price ${rel(y)}, ${Math.abs(o??0).toFixed(0)}% below the 52-week high. Check cash conversion and financing before reading anything into the fall.`;
+ else if(v==='Monitor')t=`One or two flags, with the price ${rel(y)}. Recheck after the next 10-Q.`;
+ else t=`Few signals observed, with the price ${rel(y)}${num(o)&&o<=-30?` and ${Math.abs(o).toFixed(0)}% below the 52-week high`:''}.`;
+ if(num(sh)&&sh>15)t+=` Short interest is ${sh.toFixed(0)}% of float.`;const f=secFlag(r);if(f)t+=` ${f.t}.`;return t}
+const med=a=>{a=a.filter(num).sort((x,y)=>x-y);if(!a.length)return null;const k=a.length>>1;return a.length%2?a[k]:(a[k-1]+a[k])/2};
+function head(){const sc=D.filter(r=>r.comp!=null),el=sc.filter(r=>r.comp>=40),mo=sc.filter(r=>r.comp>=20&&r.comp<40),lo=sc.filter(r=>r.comp<20),pos=el.filter(r=>(vs200(r)??-1)>=0);
+ const pr=sc.filter(r=>r.prov),fin=D.filter(r=>r.ov!=null),ob=sc.filter(r=>(r.ob?.pct??0)>=0.15),fl=D.filter(r=>secFlag(r)),ey=med(el.map(r=>r.m?.ytd)),ly=med(lo.map(r=>r.m?.ytd));
+ $('title').textContent=`${el.length} of ${sc.length} companies show elevated accounting signals`;
+ $('dek').textContent=`${pos.length?`${pos.length} of them trade above their 200-day average.`:'None of them trades above its 200-day average.'} The median elevated company has moved ${pct(ey)} this year, against ${pct(ly)} for the lower band. A price trend does not show whether the signals are priced.`;
+ const K=[[sc.length,`Scored, of ${D.length}`,'The rest have under three years of filings.'],[el.length,'Elevated, 40 and over','Several tests flag. Read the filings first.'],[mo.length,'Monitor, 20 to under 40','One or two flags. Recheck after the next 10-Q.'],[lo.length,'Lower, under 20','Few signals observed. Not an audited all-clear.'],[pr.length,'Provisional scores','Built on 7 or fewer of the 13 tests.'],[fin.length,`Financing assessed, of ${D.length}`,'The rest have no view yet, not a clean one.'],[ob.length,'Off balance sheet 15%+','Commitments worth 15% or more of total assets.'],[secThrough?fl.length:'–',secThrough?'Filing flags':'Filing scan',secThrough?'New, amended or late filings since scoring.':'Not run since the last score.']];
+ $('kpis').innerHTML=K.map(k=>`<div class="kpi"><b>${esc(k[0])}</b><span>${esc(k[1])}</span><em>${esc(k[2])}</em></div>`).join('');
+ $('kfoot').textContent=`Counts are of companies, not market value. Bands use the accounting score at full precision. Scores from ${fmtDay(SCORED_AT)}.`;
+ clocks();brief()}
+function age(ms){return Math.floor((Date.now()-ms)/864e5)}
+function clocks(){const pa=age(mktAt),sa=age(new Date(SCORED_AT+'T12:00:00Z').getTime()),st=(d,lim)=>d>lim?` · stale, ${d} days old`:'';const c=[['Prices',fmtD(mktAt)+st(pa,5)],['Accounting scores',fmtDay(SCORED_AT)+st(sa,35)],['Filing scan',secThrough?'to '+fmtDay(secThrough):'not run since scoring'],['Financing research',FIN_AT],['Model',MODEL+', band on accounting score']];
+ $('clocks').innerHTML=c.map(([k,v])=>`<span${/stale/.test(v)?' class="stale"':''}><b>${esc(k)}</b>${esc(v)}</span>`).join('');
+ document.querySelectorAll('.asof').forEach(e=>e.textContent=`Scores ${fmtDay(SCORED_AT)}. Prices ${fmtD(mktAt)}.`)}
+function brief(){const sc=D.filter(r=>r.comp!=null),el=sc.filter(r=>r.comp>=40).sort((a,b)=>b.comp-a.comp),top=el[0],pos=el.filter(r=>(vs200(r)??-1)>=0);
+ const mv=D.filter(r=>num(r.m?.chg)).sort((a,b)=>Math.abs(b.m.chg)-Math.abs(a.m.chg)).slice(0,3),pr=sc.filter(r=>r.prov),pe=pr.filter(r=>r.comp>=40);
+ const cr=D.filter(r=>r.mh&&r.mh[0]&&r.mh[1]&&r.mh[0].m<-1.78&&r.mh[1].m>=-1.78),fl=D.filter(r=>secFlag(r));
+ const ch=D.filter(r=>num(r.pa)&&r.comp!=null&&Math.abs(r.comp-r.pa)>=5).sort((a,b)=>Math.abs(b.comp-b.pa)-Math.abs(a.comp-a.pa));
+ const I=[];
+ if(top)I.push({k:'Highest accounting score',h:`${top.t} scores ${f1(top.comp)}, with ${reds(top)} of ${top.tr} tests failing outright.`,d:`${el.length} companies are in the elevated band.`,l:'A high score is a reason to read the filings, not a finding of misconduct.',t:top.t});
+ I.push({k:'Signals and price trend',h:pos.length?`${pos.length} elevated ${pos.length===1?'company trades':'companies trade'} above the 200-day average: ${pos.slice(0,5).map(r=>r.t).join(', ')}.`:`None of the ${el.length} elevated companies trades above its 200-day average.`,d:`Median distance from the 200-day average for the elevated band: ${pct(med(el.map(vs200)))}.`,l:'The price trend is context. It does not show whether the signals are priced.',go:'overview'});
+ if(mv.length)I.push({k:'Largest moves, last session',h:mv.map(r=>`${r.t} ${pct(r.m.chg,1)}`).join(', ')+'.',d:`Prices as of ${fmtD(mktAt)}.`,l:`Price moves do not change accounting scores, last run ${fmtDay(SCORED_AT)}.`,t:mv[0].t});
+ if(ch.length)I.push({k:'Score changes since the last run',h:ch.slice(0,4).map(r=>`${r.t} ${f1(r.pa)} to ${f1(r.comp)}`).join(', ')+'.',d:'Changes come from new filings, not from prices.',l:'Check the release log for any model change in the same run.',go:'filings'});
+ else I.push({k:'Score changes since the last run',h:'No score moved by 5 points or more in the latest run.',d:'Scores move only when a new 10-Q or 10-K is filed.',l:'The release log keeps model changes apart from data changes.',go:'filings'});
+ I.push({k:'Filings',h:secThrough?(fl.length?`${fl.length} new, amended or late ${fl.length===1?'filing':'filings'} since scoring.`:'No new filings for companies on the board since scoring.'):'The filing scan has not run since the last score.',d:secThrough?`The scan covers filings to ${fmtDay(secThrough)}.`:`Scores use the filings on record at ${fmtDay(SCORED_AT)}.`,l:'A new 10-Q is routine. An amendment or a late notice deserves a closer look.',go:'filings'});
+ I.push({k:'Coverage',h:`${pr.length} scores are provisional, built on 7 or fewer of the 13 tests.`,d:pe.length?`Elevated and provisional: ${pe.map(r=>r.t).join(', ')}.`:'None of them is in the elevated band.',l:'A test that cannot run is not a pass.',go:'screener',p:'prov'});
+ if(cr.length)I.push({k:'M-score line',h:`${cr.length} companies crossed the −1.78 line in their last fiscal year.`,d:cr.slice(0,6).map(r=>r.t).join(', ')+(cr.length>6?' and others.':'.'),l:'The cut-off is this model\'s policy, not proof of manipulation.',go:'quality'});
+ $('brief').innerHTML=I.map(x=>`<div class="bitem"><p class="bk">${esc(x.k)}</p><p class="bh">${esc(x.h)}</p><p class="bd">${esc(x.d)}</p><p class="bl">${esc(x.l)}</p>${x.t?`<button type="button" class="tbtn bgo" data-t="${esc(x.t)}">Open ${esc(x.t)}</button>`:x.go&&x.go!=='overview'?`<button type="button" class="tbtn bgo" data-goto="${x.go}"${x.p?` data-preset="${x.p}"`:''}>Go to ${esc({screener:'Screener',filings:'Filings',quality:'Earnings quality'}[x.go])}</button>`:''}</div>`).join('')}
+function actions(){const sc=D.filter(r=>r.comp!=null);
+ const G=[['Elevated, positive price trend',sc.filter(r=>quad(r)==='unpriced').sort((a,b)=>b.comp-a.comp),'Signals and price point different ways. Start with the failed tests.','div'],
+ ['Elevated, negative price trend',sc.filter(r=>quad(r)==='priced').sort((a,b)=>b.comp-a.comp),'Signals and a falling price. Check cash conversion and financing.','comb'],
+ ['Elevated and provisional',sc.filter(r=>r.prov&&r.comp>=40).sort((a,b)=>b.comp-a.comp),'Few tests ran. Confirm the data before relying on the score.','prov'],
+ ['Lower, 30% or more below the high',sc.filter(r=>r.comp<20&&(offH(r)??0)<=-30).sort((a,b)=>offH(a)-offH(b)),'Few signals and a deep fall. Check what drove it.','draw']];
+ $('act').innerHTML=`<h3 class="panelh">Research priorities</h3><p class="pd">Ranked by accounting score, or by the size of the fall in the last group. Tap a company to open its research panel.</p>`+G.map(([h,a,d,p])=>`<h4>${esc(h)} <span>(${a.length})</span></h4><p class="pd">${esc(d)}</p>`+(a.length?`<ol class="prio">${a.slice(0,5).map(r=>`<li data-t="${esc(r.t)}" tabindex="0"><span class="pt">${esc(r.t)}</span><span class="pn">${esc(r.n)}${r.prov?' · prov.':''}</span><span class="ps ${rag(r)}t">${p==='draw'?pct(offH(r)):f1(r.comp)}</span></li>`).join('')}</ol>${a.length>5?`<button type="button" class="morebtn" data-goto="screener" data-preset="${p}">All ${a.length} in the screener</button>`:''}`:'<p class="sm mute">None in this snapshot.</p>')).join('')}
+const svg=$('map'),tip=$('tip');
+function drawMap(){const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const sm=W<520,L=sm?34:60,R=12,T=14,B=sm?30:40;
+ const pts=D.filter(r=>r.comp!=null&&vs200(r)!=null);const ys=pts.map(vs200);let y0=Math.max(-95,Math.min(...ys,-20)),y1=Math.min(80,Math.max(...ys,20));
+ const X=v=>L+(W-L-R)*v/100,Y=v=>T+(H-T-B)*(y1-Math.max(y0,Math.min(y1,v)))/(y1-y0);const mc=Math.max(...pts.map(r=>r.m.mcap||1));
+ let s=`<rect x="${X(20)}" y="${T}" width="${X(40)-X(20)}" height="${H-T-B}" fill="var(--card)"/><rect x="${X(40)}" y="${T}" width="${X(100)-X(40)}" height="${Y(0)-T}" fill="var(--red)" opacity=".08"/><rect x="${L}" y="${Y(0)}" width="${X(20)-L}" height="${H-B-Y(0)}" fill="var(--grn)" opacity=".08"/>`;
+ for(let v=Math.ceil(y0/20)*20;v<=y1;v+=20)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" ${v===0?'stroke-width="2" stroke="var(--ink)" opacity=".5"':''}/>`+(sm&&v%40?'':`<text x="${L-6}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${v>0?'+':''}${v}%</text>`);
+ for(const v of [0,20,40,60,80,100])s+=`<text x="${X(v)}" y="${H-B+16}" text-anchor="middle" font-size="11" fill="var(--mute)">${v}</text>`;
+ s+=`<text x="${W-R}" y="${H-4}" text-anchor="end" font-size="11.5" fill="var(--mute)">${sm?"Accounting score →":"Accounting score, 0 to 100 →"}</text>`;if(!sm)s+=`<text transform="translate(12 ${(T+H-B)/2}) rotate(-90)" text-anchor="middle" font-size="11.5" fill="var(--mute)">Price against 200-day average</text>`;
+ const ql=[[X(70),T+16,'Elevated, trend up'],[X(70),H-B-8,'Elevated, trend down'],[X(10),T+16,'Lower, trend up'],[X(10),H-B-8,'Lower, trend down']];
+ for(const q of ql)s+=`<text x="${q[0]}" y="${q[1]}" text-anchor="middle" font-size="${sm?11:12.5}" font-weight="700" fill="var(--mute)">${q[2]}</text>`;
+ const placed=[];const lab=[];
+ for(const r of pts.sort((a,b)=>(b.m.mcap||0)-(a.m.mcap||0))){const x=X(r.comp),y=Y(vs200(r)),rr=Math.max(3.5,Math.sqrt((r.m.mcap||1)/mc)*(sm?16:24));
+  s+=`<circle cx="${x}" cy="${y}" r="${rr}" class="pt" data-t="${esc(r.t)}" fill="var(--${rag(r)==='R'?'red':rag(r)==='A'?'amb':'grn'})" fill-opacity=".72" stroke="var(--bg)" stroke-width="1.2" style="cursor:pointer"/>`;
+  if(r.comp>=40||(r.m.mcap||0)>900)lab.push([x,y,rr,r.t])}
+ for(const [x,y,rr,t] of lab){const w=t.length*7+4,bx=x+rr+3,by=y-6;if(bx+w>W-R)continue;if(placed.some(p=>bx<p[0]+p[2]&&bx+w>p[0]&&by<p[1]+13&&by+13>p[1]))continue;placed.push([bx,by,w]);s+=`<text x="${bx}" y="${by+10}" font-size="11.5" font-weight="700" fill="var(--ink)" pointer-events="none">${esc(t)}</text>`}
+ svg.innerHTML=s}
+const ro=new ResizeObserver(drawMap);ro.observe(svg);
+svg.addEventListener('mousemove',e=>{const c=e.target.closest('.pt');if(!c){tip.style.opacity=0;return}const r=D.find(x=>x.t===c.dataset.t);const b=$('figWrap').getBoundingClientRect();
+ tip.innerHTML=`<b>${esc(r.t)}</b> ${esc(r.n)}<br>Accounting ${f1(r.comp)} · ${esc(verdict(r))}${r.prov?' · provisional':''}<br>${pct(vs200(r))} vs 200-day · YTD ${pct(r.m.ytd)}`;
+ tip.style.left=Math.min(e.clientX-b.left+12,b.width-200)+'px';tip.style.top=(e.clientY-b.top+12)+'px';tip.style.opacity=1});
+svg.addEventListener('mouseleave',()=>tip.style.opacity=0);
+function goTo(t){openCo(t)}
+function bars(){const sl={};for(const r of D.filter(r=>r.comp!=null))(sl[r.sl]=sl[r.sl]||[]).push(r);
+ const rows=Object.entries(sl).map(([k,a])=>({k,av:a.reduce((s,r)=>s+r.comp,0)/a.length,dig:a.filter(r=>r.comp>=40).length,n:a.length,ytd:med(a.map(r=>r.m?.ytd))})).sort((a,b)=>b.av-a.av);
+ $('sleeves').innerHTML=`<div class="r sm mute"><span>Sector group</span><span>Average accounting score</span><span class="num">Elevated</span><span class="num">YTD</span></div>`+rows.map(x=>`<div class="r" data-sl="${esc(x.k)}" style="cursor:pointer" title="Show ${esc(x.k)} in the screener"><span>${esc(x.k)}</span><span class="t"><i class="${x.av>=40?'R':x.av>=20?'A':'G'}" style="width:${Math.min(100,x.av/60*100)}%"></i></span><span class="num">${x.dig}/${x.n}</span><span class="num ${(x.ytd??0)>=0?'up':'dn'}">${pct(x.ytd)}</span></div>`).join('');
+ const sc=D.filter(r=>r.comp!=null),n=sc.length;
+ $('testsBar').innerHTML=`<div class="r sm mute"><span>Test</span><span>Red · amber · not run</span><span class="num">Red</span><span class="num">Amber</span></div>`+TN.map((t,i)=>{const rd=sc.filter(r=>r.s[i]===2).length,am=sc.filter(r=>r.s[i]===1).length,na=sc.filter(r=>r.s[i]==null).length;return `<div class="r"><span>T${i+1} ${esc(t)}</span><span class="t"><i class="R" style="width:${rd/n*100}%"></i><i class="A" style="width:${am/n*100}%"></i><i style="width:${na/n*100}%;background:var(--mute);opacity:.25"></i></span><span class="num">${rd}</span><span class="num">${am}</span></div>`}).join('')}
+const COLSPEC=[['t','Company',r=>r.t],['band','Band',r=>r.comp??-1],['comp','Acct score',r=>r.comp??-1],['tr','Tests',r=>r.comp==null?-1:r.tr],['ov','Financing',r=>r.ov??-1],['cmp','Composite',r=>r.cmp??-1],['reds','Reds',r=>r.comp==null?-1:reds(r)],['obs','Off-BS',r=>r.ob&&r.ob.pct!=null&&(r.ob.known||r.ob.tot)?r.ob.pct:null],['p','Price',r=>r.m?.p],['chg','Day',r=>r.m?.chg],['ytd','YTD',r=>r.m?.ytd],['since','Since score',since],['offh','Off 52w high',offH],['rng','52-week range',r=>r.m&&r.m.h52>r.m.l52?(r.m.p-r.m.l52)/(r.m.h52-r.m.l52):null],['ath','Off ATH',offATH],['v50','vs 50d',vs50],['v200','vs 200d',vs200],['rsi','RSI',r=>r.m?.rsi],['short','Short %',r=>r.m?.short],['pt','To target',upT],['sec','SEC',r=>secFlag(r)?(secFlag(r).c==='R'?2:1):0]];
+const TT={t:'Ticker and company',band:'Signal band from the accounting score',comp:'Accounting score, 0 to 100',tr:'Tests that had the data to run, out of 13',ov:'Circular-financing score, where assessed',cmp:'70% accounting plus 30% financing, reference only',reds:'Tests failed outright',obs:'Off-balance-sheet commitments as a share of total assets',p:'Last price',chg:'Move in the last session',ytd:'Move since 1 January',since:'Move since the scores were run',offh:'Below the 52-week high',rng:'Where the price sits in its 52-week range',ath:'Below the all-time high',v50:'Against the 50-day average',v200:'Against the 200-day average',rsi:'Momentum, 0 to 100',short:'Short interest, % of float',pt:'Gap to the average analyst target',sec:'New, amended or late SEC filings since scoring'};
+$('th').innerHTML=COLSPEC.map(c=>`<th tabindex="0" title="${esc(TT[c[0]]||'')}" data-k="${c[0]}">${esc(c[1])}${sortK===c[0]?(sortD<0?' ↓':' ↑'):''}</th>`).join('');
+$('th').addEventListener('click',e=>{const th=e.target.closest('th');if(!th)return;const k=th.dataset.k;sortD=sortK===k?-sortD:(k==='t'?1:-1);sortK=k;$('th').querySelectorAll('th').forEach(h=>h.textContent=h.textContent.replace(/ [↓↑]$/,'')+(h.dataset.k===sortK?(sortD<0?' ↓':' ↑'):''));table()});
+$('th').addEventListener('keydown',e=>{if(e.key==='Enter')e.target.click()});
+const cls=x=>num(x)?(x>=0?'up':'dn'):'';
+const OBL={L:'Leases signed, not yet started',G:'Guarantees of others\' obligations',V:'Off-balance-sheet vehicles'};
+const obm=(v,cur)=>{const s=cur==='USD'?'$':cur==='EUR'?'€':cur+' ';return v>=1000?s+(v/1000).toFixed(1)+'bn':s+Math.round(v)+'m'};
+function obCell(r){const o=r.ob;if(!o||o.pct==null||!(o.known||o.tot))return'–';const p=o.pct*100,s=p>=1?p.toFixed(0)+'%':p>0?'<1%':'0%';
+ return o.band==='G'?s+(o.st==='stale'?'*':''):`<span class="flag ${o.band}" title="${esc(obm(o.tot,o.cur)+' off balance sheet')}">${s}${o.st==='stale'?'*':''}</span>`}
+function obDetail(r){const o=r.ob;if(!o)return'';const lk=/^https:\/\//.test(o.url||'')?` (<a href="${esc(o.url)}">filing</a>)`:'',src=`From the ${esc(o.form)} for the period to ${esc(o.per)}${lk}.`+(o.st==='stale'?` A newer filing (${esc(o.newer)}) has not been reviewed yet.`:'');
+ if(!o.tot)return `<p class="sm"><b>Off balance sheet.</b> ${o.known?'None found':'Nothing disclosed'}: no leases signed but not started, no guarantees of others' obligations and no off-balance-sheet vehicles. ${src}</p>`;
+ const head=`${obm(o.tot,o.cur)} committed outside the balance sheet${o.pct!=null?', '+(o.pct*100).toFixed(0)+'% of total assets':''}${o.pmc!=null?' and '+(o.pmc*100).toFixed(0)+'% of market value':''}.`;
+ const it=o.it.filter(i=>i.v>0).map(i=>`<li><b>${esc(OBL[i.k])}: ${esc(obm(i.v,o.cur))}.</b> ${i.q?'“'+esc(i.q)+'”':''}${i.n?` <span class="mute">${esc(i.n)}</span>`:''}</li>`).join('');
+ return `<p class="sm" style="margin-top:8px"><b>Off balance sheet.</b> ${head} ${src}</p>${it?`<ul class="obl sm">${it}</ul>`:''}`}
+const FILTERS=['fP','fA','fO','fB','fD','fM','fS','fF'];
+const FLAB={fP:'Provisional',fA:'Financing assessed',fO:'Off-BS 15%+',fB:'M-score above −1.78',fD:'30%+ below high',fM:'Magnificent 7 and SpaceX',fS:'In the fund letter',fF:'SEC flags'};
+function filtered(){const q=$('q').value.trim().toLowerCase(),fs=$('fSl').value,fvb=$('fV').value,fq=$('fQ').value,c=Object.fromEntries(FILTERS.map(i=>[i,$(i).checked]));
+ const spec=COLSPEC.find(x=>x[0]===sortK)||COLSPEC[2];
+ return D.filter(r=>(!q||r.t.toLowerCase().includes(q)||r.n.toLowerCase().includes(q))&&(!fs||r.sl===fs)&&(!fvb||verdict(r)===fvb)&&(!fq||quad(r)===fq)&&(!c.fP||r.prov)&&(!c.fA||r.ov!=null)&&(!c.fO||(r.ob?.pct??0)>=0.15)&&(!c.fB||(r.mh&&r.mh[1]&&r.mh[1].m>=-1.78))&&(!c.fD||(offH(r)??0)<=-30)&&(!c.fM||MAG.includes(r.t))&&(!c.fS||r.salp)&&(!c.fF||secFlag(r)))
+  .sort((a,b)=>{const x=spec[2](a),y=spec[2](b);if(x==null&&y==null)return 0;if(x==null)return 1;if(y==null)return-1;return(typeof x==='string'?x.localeCompare(y):x-y)*sortD})}
+function anyFilter(){return!!($('q').value.trim()||$('fSl').value||$('fV').value||$('fQ').value||FILTERS.some(i=>$(i).checked))}
+function table(){const rows=filtered(),filt=anyFilter();
+ const row=r=>{const m=r.m||{},f=secFlag(r),rp=m.h52>m.l52?Math.max(0,Math.min(1,(m.p-m.l52)/(m.h52-m.l52))):null;
+  return `<tr class="co" tabindex="0" data-t="${esc(r.t)}"><td class="nm"><b>${esc(r.t)}</b><span>${esc(r.n)}</span></td><td><span class="pill ${rag(r)}">${esc(verdict(r))}</span>${r.prov?'<span class="prov" title="Built on 7 or fewer of the 13 tests">Prov.</span>':''}</td><td>${f1(r.comp)}</td><td>${r.comp==null?'–':r.tr+'/13'}</td><td>${r.ov==null?'<span class="na" title="Not assessed">n/a</span>':r.ov}</td><td>${r.cmp==null?'–':f1(r.cmp)}</td><td>${r.comp==null?'–':reds(r)}</td><td>${obCell(r)}</td><td>${money(m.p)}</td><td class="${cls(m.chg)}">${pct(m.chg,1)}</td><td class="${cls(m.ytd)}">${pct(m.ytd)}</td><td class="${cls(since(r))}">${pct(since(r),1)}</td><td class="${cls(offH(r))}">${pct(offH(r))}</td><td>${rp==null?'–':`<span class="rng" title="52-week range"><i style="left:calc(${(rp*100).toFixed(1)}% - 2px)"></i></span>`}</td><td class="${cls(offATH(r))}">${pct(offATH(r))}</td><td class="${cls(vs50(r))}">${pct(vs50(r))}</td><td class="${cls(vs200(r))}">${pct(vs200(r))}</td><td>${f0(m.rsi)}</td><td>${num(m.short)?m.short.toFixed(1):'–'}</td><td class="${cls(upT(r))}">${pct(upT(r))}</td><td>${f?`<span class="flag ${f.c}">${f.c==='R'?'Flag':'New'}</span>`:''}</td></tr>`};
+ $('tb').innerHTML=GROUPS.map(([g,c,lab,sub])=>{const a=rows.filter(r=>verdict(r)===g);if(!a.length)return'';const op=g in GS?GS[g]:(filt||g==='Elevated');const ms=med(a.map(r=>r.comp)),my=med(a.map(r=>r.m?.ytd)),np=a.filter(r=>r.prov).length;
+  return `<tr class="grp" data-g="${esc(g)}"><td colspan="${COLSPEC.length}"><button type="button" aria-expanded="${op}"><span class="car" aria-hidden="true">${op?'▾':'▸'}</span><span class="pill ${c}">${esc(g)}</span><span class="gl">${esc(lab)}</span><span class="gn">${a.length} ${a.length===1?'company':'companies'}</span><span class="gm">${ms!=null?'median score '+ms.toFixed(1)+' · ':''}median YTD ${pct(my)}${np?` · ${np} provisional`:''}</span><span class="gs">${esc(sub)}</span></button></td></tr>`+(op?a.map(row).join(''):'')}).join('');
+ $('cnt').textContent=`${rows.length} of ${D.length} companies shown.`;scope(rows.length)}
+function scope(n){const ch=[];if($('q').value.trim())ch.push(['q',`Search: ${$('q').value.trim()}`]);if($('fSl').value)ch.push(['fSl',$('fSl').value]);if($('fV').value)ch.push(['fV',$('fV').value]);if($('fQ').value)ch.push(['fQ',QN[$('fQ').value]]);FILTERS.forEach(i=>{if($(i).checked)ch.push([i,FLAB[i]])});
+ $('scope').innerHTML=`<span>${n===D.length?`Showing all ${D.length} companies.`:`Showing ${n} of ${D.length} companies.`} Headline counts on the Overview always cover the whole universe.</span>`+ch.map(([k,l])=>`<button type="button" class="fchip" data-clear="${k}" aria-label="Remove filter ${esc(l)}">${esc(l)} ✕</button>`).join('')}
+$('tb').addEventListener('click',e=>{const gr=e.target.closest('tr.grp');if(gr){const g=gr.dataset.g;GS[g]=gr.querySelector('button').getAttribute('aria-expanded')!=='true';table()}});
+$('tb').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('tr.co'))e.target.click()});
+const moreN=()=>{const n=FILTERS.filter(i=>$(i).checked).length;$('moreN').textContent=n?n+' on':''};
+['q','fSl','fV','fQ',...FILTERS].forEach(i=>$(i).addEventListener('input',()=>{GS={};PRESET='';markPreset();moreN();table()}));
+$('gOpen').addEventListener('click',()=>{GROUPS.forEach(g=>GS[g[0]]=true);table()});
+$('gClose').addEventListener('click',()=>{GROUPS.forEach(g=>GS[g[0]]=false);open=null;table()});
+$('fClear').addEventListener('click',()=>applyPreset('all'));
+(function(){const st=document.createElement('style');st.textContent=COMPACT_HIDE.map(k=>{const n=COLSPEC.findIndex(c=>c[0]===k)+1;return n?`#tbl.compact tr>*:nth-child(${n}){display:none}`:''}).join('');document.head.appendChild(st);
+ $('cols').addEventListener('click',()=>{const t=$('tbl'),on=t.classList.toggle('compact');$('cols').setAttribute('aria-pressed',String(!on));$('cols').textContent=on?'Show all columns':'Show fewer columns'})})();
+/* remember whether the reader hid the intro */
+try{if(localStorage.getItem('shen-about')==='closed')$('aboutBox').open=false}catch(e){}
+$('aboutBox').addEventListener('toggle',()=>{$('aboutBox').querySelector('.tog').textContent=$('aboutBox').open?'Hide':'Show';try{localStorage.setItem('shen-about',$('aboutBox').open?'open':'closed')}catch(e){}});
+[...new Set(D.map(r=>r.sl))].sort().forEach(s=>$('fSl').insertAdjacentHTML('beforeend',`<option>${esc(s)}</option>`));
+Object.entries(QN).forEach(([k,v])=>$('fQ').insertAdjacentHTML('beforeend',`<option value="${k}">${esc(v)}</option>`));
+const stance=s=>s.replace(/ASI loser/,'superintelligence loser').replace(/^Short, covered Jul$/,'Short, covered in July');
+function lanes(){const L=[['Holdings',/^(Largest long|Long)/,'Positions the fund owns.'],['Exited or cut',/^(Exited|Cut)/,'Sold after a run, or cut back.'],['Shorts covered',/^Short/,'Bets against these were closed in July.'],['Cheap at signed capacity',/^Cheap/,'Valued at 1.0 to 1.2 times contracted data-centre capacity.'],['Superintelligence losers',/ASI loser/,'Names the fund expects to lose out if AI moves past human level.']];
+ $('lanes').innerHTML=L.map(([h,re,d])=>{const a=D.filter(r=>re.test(r.salp)).sort((x,y)=>(y.comp??-1)-(x.comp??-1));return `<div class="lane"><h3>${esc(h)} (${a.length})</h3><p class="lead">${esc(d)}</p>${a.map(r=>`<span class="chip" data-t="${esc(r.t)}"><i class="dot ${rag(r)}"></i>${esc(r.t)} ${f0(r.comp)} <span class="${(r.m?.ytd??0)>=0?'up':'dn'}">${pct(r.m?.ytd)}</span></span>`).join('')||'<p class="sm">No SEC-scoreable names.</p>'}</div>`}).join('')}
+document.querySelectorAll('.links a').forEach(a=>{if(!/^https:\/\//.test(a.getAttribute('href')||''))a.remove()});
+$('gloss').innerHTML=GL.map((g,i)=>`<tr><td data-l="Test"><b>T${i+1} ${esc(TN[i])}</b></td><td data-l="Measures">${esc(g[0])}</td><td data-l="Why">${esc(g[1])}</td><td data-l="Amber">${esc(g[2]||'–')}</td><td data-l="Red">${esc(g[3])}</td><td data-l="Weight">${g[4]}</td></tr>`).join('');
+/* ---------- Bloomberg-style chart band ---------- */
+const TC={R:'#FF433D',A:'#FFA028',G:'#4AF6C3',N:'#8C8C8C'},GRID='#2A2A2A',TXT='#B3B3B3';
+const tt=$('ttip');const hsh=s=>{let h=0;for(const c of s)h=(h*31+c.charCodeAt(0))>>>0;return(h%1000)/1000};
+const T=(x,y,s,o='')=>`<text x="${x}" y="${y}" fill="${TXT}" font-size="11" ${o}>${esc(s)}</text>`;
+const dims=s=>[s.clientWidth,s.clientHeight];
+function c1(s){const[W,H]=dims(s);if(!W)return;const sc=D.filter(r=>r.comp!=null),L=30,R=8,Tp=16,B=24,bins=Array.from({length:20},()=>[]);
+ for(const r of sc)bins[Math.min(19,Math.floor(r.comp/5))].push(r.t);const mx=Math.max(...bins.map(b=>b.length));const X=v=>L+(W-L-R)*v/100,Y=v=>Tp+(H-Tp-B)*(1-v/mx);
+ let o=`<rect x="${X(40)}" y="${Tp}" width="${X(100)-X(40)}" height="${H-Tp-B}" fill="#FF433D" opacity=".07"/>`;
+ for(let v=0;v<=mx;v+=Math.max(5,Math.ceil(mx/4/5)*5))o+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${GRID}"/>`+T(L-5,Y(v)+4,v,'text-anchor="end"');
+ bins.forEach((b,i)=>{if(!b.length)return;const lo=i*5,c=lo>=40?'R':lo>=20?'A':'G';o+=`<rect class="hot" x="${X(lo)+1}" y="${Y(b.length)}" width="${X(5)-X(0)-2}" height="${H-B-Y(b.length)}" fill="${TC[c]}" data-tip="${esc(`Score ${lo} to ${lo+5}: ${b.length} companies\n${b.slice(0,10).join(', ')}${b.length>10?' and more':''}`)}"/>`});
+ for(const v of [0,20,40,60,80,100])o+=T(X(v),H-6,v,'text-anchor="middle"');const m=med(sc.map(r=>r.comp));
+ o+=`<line x1="${X(m)}" x2="${X(m)}" y1="${Tp-4}" y2="${H-B}" stroke="#FFFFFF" stroke-dasharray="4 3"/><text x="${X(m)+5}" y="${Tp+6}" fill="#FFFFFF" font-size="11.5" font-weight="700">Median ${m.toFixed(0)}</text>`;
+ s.innerHTML=o;const cl=sc.filter(r=>r.comp<20).length,dg=sc.filter(r=>r.comp>=40).length;$('c1t').textContent=`${cl} of ${sc.length} companies score under 20. ${dg} score 40 or more.`}
+function c2(s){const[W,H]=dims(s);if(!W)return;const G=[['Lower','G'],['Monitor','A'],['Elevated','R']],L=40,R=8,Tp=14,B=24,lo=-100,hi=200,cw=(W-L-R)/3;
+ const Y=v=>Tp+(H-Tp-B)*(hi-Math.max(lo,Math.min(hi,v)))/(hi-lo);let o='',ms=[];
+ for(const v of [-100,-50,0,50,100,150,200])o+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v===0?'#777777':GRID}"/>`+T(L-5,Y(v)+4,(v>0?'+':'')+v+'%','text-anchor="end"');
+ G.forEach(([g,c],i)=>{const cx=L+cw*(i+.5),a=D.filter(r=>verdict(r)===g&&num(r.m?.ytd));
+  for(const r of a){const x=cx+(hsh(r.t)-.5)*cw*.62;o+=`<circle class="hot" cx="${x}" cy="${Y(r.m.ytd)}" r="${W<520?3:4}" fill="${TC[c]}" fill-opacity=".8" data-t="${esc(r.t)}" data-tip="${esc(`${r.t} ${r.n}\nScore ${f0(r.comp)}\nYTD ${pct(r.m.ytd)}`)}"/>`}
+  const m=med(a.map(r=>r.m.ytd));ms.push(m);o+=`<line x1="${cx-cw*.36}" x2="${cx+cw*.36}" y1="${Y(m)}" y2="${Y(m)}" stroke="#FFFFFF" stroke-width="3"/><text x="${cx+cw*.38}" y="${Y(m)+4}" fill="#FFFFFF" font-size="11.5" font-weight="700">${pct(m)}</text>`+T(cx,H-6,`${g} (${a.length})`,'text-anchor="middle"')});
+ s.innerHTML=o;const ud=v=>(v>=0?'up ':'down ')+Math.abs(v).toFixed(0)+'%';$('c2t').textContent=`Elevated companies are ${ud(ms[2])} this year at the median. Lower-band companies are ${ud(ms[0])}.`}
+function c4(s){const[W,H]=dims(s);if(!W)return;const a=D.filter(r=>r.comp!=null&&num(r.m?.short)),L=34,R=10,Tp=12,B=24,ym=Math.min(45,Math.max(20,...a.map(r=>r.m.short))+2);
+ const X=v=>L+(W-L-R)*v/100,Y=v=>Tp+(H-Tp-B)*(1-Math.min(ym,v)/ym);let o=`<rect x="${X(40)}" y="${Tp}" width="${X(100)-X(40)}" height="${Y(15)-Tp}" fill="#FF433D" opacity=".12"/><text x="${X(100)-4}" y="${Tp+14}" text-anchor="end" fill="#FF5A54" font-size="11.5" font-weight="700">Elevated, short interest over 15%</text>`;
+ for(let v=0;v<=ym;v+=10)o+=`<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="${GRID}"/>`+T(L-5,Y(v)+4,v+'%','text-anchor="end"');
+ for(const v of [0,20,40,60,80,100])o+=T(X(v),H-6,v,'text-anchor="middle"');const lab=[];
+ for(const r of a){const x=X(r.comp),y=Y(r.m.short);o+=`<circle class="hot" cx="${x}" cy="${y}" r="4" fill="${TC[rag(r)]}" fill-opacity=".8" data-t="${esc(r.t)}" data-tip="${esc(`${r.t} ${r.n}\nScore ${f0(r.comp)}\nShort interest ${r.m.short.toFixed(1)}% of float`)}"/>`;if(r.comp>=40&&r.m.short>15||r.m.short>30)lab.push([x,y,r.t])}
+ for(const[x,y,t]of lab)o+=`<text x="${x+6}" y="${y+4}" fill="#FFFFFF" font-size="11" pointer-events="none">${esc(t)}</text>`;
+ s.innerHTML=o;const dg=D.filter(r=>r.comp>=40),cr=dg.filter(r=>(r.m?.short??0)>15).length;$('c4t').textContent=`${cr} of ${dg.length} elevated companies have short interest above 15% of float`}
+function c5(s){const[W,H]=dims(s);if(!W)return;const G=[['Elevated','R'],['Monitor','A'],['Lower','G']].map(([g,c])=>{const a=D.filter(r=>verdict(r)===g);return{g,c,n:a.length,v:a.reduce((x,r)=>x+(r.m?.mcap||0),0)/1000,top:a.sort((x,y)=>(y.m?.mcap||0)-(x.m?.mcap||0))[0]}});
+ const tot=G.reduce((x,g)=>x+g.v,0);let x=0,o='';const bh=46,y=26;
+ for(const g of G){const w=(W-2)*g.v/tot;o+=`<rect class="hot" x="${x}" y="${y}" width="${Math.max(1,w-2)}" height="${bh}" fill="${TC[g.c]}" data-tip="${esc(`${g.g}: ${g.n} companies\n$${g.v.toFixed(1)}tn, ${(100*g.v/tot).toFixed(0)}% of the screen\nLargest: ${g.top?g.top.t:''}`)}"/>`;
+  if(w>70)o+=`<text x="${x+8}" y="${y+bh/2+5}" fill="#000" font-size="14" font-weight="800">$${g.v.toFixed(1)}tn</text>`;o+=`<text x="${x}" y="${y-8}" fill="${TC[g.c]}" font-size="12" font-weight="700">${w>90?esc(g.g+' · '+(100*g.v/tot).toFixed(0)+'%'):''}</text>`;x+=w}
+ o+=G.map((g,i)=>`<circle cx="${6+i*150}" cy="${y+bh+22}" r="5" fill="${TC[g.c]}"/><text x="${16+i*150}" y="${y+bh+26}" fill="#FFFFFF" font-size="12">${esc(g.g)} $${g.v.toFixed(1)}tn</text>`).join('')+T(0,y+bh+52,`Total $${tot.toFixed(1)}tn across ${D.filter(r=>r.comp!=null).length} scored companies.`);
+ s.innerHTML=o;const d=G[0];$('c5t').textContent=`$${d.v.toFixed(1)}tn of market value sits in elevated companies, ${(100*d.v/tot).toFixed(0)}% of the screen. ${d.top?d.top.n+' is $'+(d.top.m.mcap/1000).toFixed(1)+'tn of it.':''}`}
+function c3(s){const sc=D.filter(r=>r.comp!=null),sl={};for(const r of sc)(sl[r.sl]=sl[r.sl]||[]).push(r);
+ const rows=Object.entries(sl).sort((a,b)=>b[1].reduce((x,r)=>x+r.comp,0)/b[1].length-a[1].reduce((x,r)=>x+r.comp,0)/a[1].length);
+ const W=s.clientWidth;if(!W)return;const sm=W<620,lw=sm?96:196,ch=sm?22:26,top=24,H=top+rows.length*ch+4;s.parentElement.style.height=H+'px';const cw=(W-lw)/13;let o='',best=null;
+ TN.forEach((t,i)=>o+=`<text x="${lw+cw*(i+.5)}" y="14" text-anchor="middle" fill="${TXT}" font-size="11" data-tip="${esc('T'+(i+1)+' '+t)}">T${i+1}</text>`);
+ rows.forEach(([k,a],j)=>{const y=top+j*ch;o+=`<text x="${lw-8}" y="${y+ch/2+4}" text-anchor="end" fill="#FFFFFF" font-size="${sm?10.5:12}" data-sl="${esc(k)}">${esc(sm&&k.length>14?k.slice(0,13)+'…':k)}</text>`;
+  TN.forEach((t,i)=>{const ran=a.filter(r=>r.s[i]!=null),red=ran.filter(r=>r.s[i]===2),sh=ran.length?red.length/ran.length:null;
+   if(sh!=null&&ran.length>=3&&(!best||sh>best.sh))best={sh,t,k,red:red.length,ran:ran.length};
+   o+=`<rect class="hot" x="${lw+cw*i+1}" y="${y+1}" width="${cw-2}" height="${ch-2}" fill="${sh==null?'none':`rgba(255,67,61,${(.06+.9*sh).toFixed(2)})`}" stroke="${sh==null?GRID:'none'}" data-sl="${esc(k)}" data-tip="${esc(`${k}\nT${i+1} ${t}\n${sh==null?'No company reports the data':`${red.length} of ${ran.length} fail outright${red.length?': '+red.map(r=>r.t).join(', '):''}`}`)}"/>`;
+   if(sh!=null&&!sm&&cw>30)o+=`<text x="${lw+cw*(i+.5)}" y="${y+ch/2+4}" text-anchor="middle" fill="${sh>.45?'#fff':'#B3B3B3'}" font-size="10.5" pointer-events="none">${Math.round(sh*100)}</text>`})});
+ s.innerHTML=o;$('c3t').textContent=best?`Hottest cell: the ${best.t} test in ${best.k}, where ${best.red} of ${best.ran} companies fail`:'Test failures by sector'}
+function c6(s){const a=D.filter(r=>r.comp>=40&&r.m&&num(r.m.h52)&&num(r.m.l52)).sort((x,y)=>y.comp-x.comp);const W=s.clientWidth;if(!W)return;
+ const sm=W<520,lw=sm?52:150,rw=48,rh=22,top=10,H=top+a.length*rh+26;s.parentElement.style.height=H+'px';const X=v=>lw+(W-lw-rw)*(v+100)/100;let o='';
+ for(const v of [-100,-75,-50,-25,0])o+=`<line x1="${X(v)}" x2="${X(v)}" y1="${top-4}" y2="${H-22}" stroke="${GRID}"/>`+T(X(v),H-6,v+'%','text-anchor="middle"');
+ a.forEach((r,j)=>{const y=top+j*rh+rh/2,m=r.m,lo=(m.l52/m.h52-1)*100,cu=(m.p/m.h52-1)*100,ma=num(m.ma200)?Math.min(0,(m.ma200/m.h52-1)*100):null;
+  o+=`<g class="row" data-t="${esc(r.t)}" data-tip="${esc(`${r.t} ${r.n}\nScore ${f0(r.comp)}\n${Math.abs(cu).toFixed(0)}% below the 52-week high\n200-day average ${money(m.ma200)}, price ${money(m.p)}`)}"><rect x="0" y="${y-rh/2}" width="${W}" height="${rh}" fill="transparent"/>
+  <text x="${lw-10}" y="${y+4}" text-anchor="end" fill="#FFFFFF" font-size="12" font-weight="700">${esc(r.t)}${sm?'':`<tspan fill="${TXT}" font-weight="400"> ${f0(r.comp)}</tspan>`}</text>
+  <line x1="${X(lo)}" x2="${X(0)}" y1="${y}" y2="${y}" stroke="#4D4D4D" stroke-width="4" stroke-linecap="round"/>${ma!=null?`<line x1="${X(ma)}" x2="${X(ma)}" y1="${y-7}" y2="${y+7}" stroke="#FFFFFF" stroke-width="2"/>`:''}
+  <circle cx="${X(cu)}" cy="${y}" r="5.5" fill="${TC[rag(r)]}"/><text x="${W-4}" y="${y+4}" text-anchor="end" fill="#FF5A54" font-size="11.5">${cu.toFixed(0)}%</text></g>`});
+ s.innerHTML=o;$('c6t').textContent=`Elevated companies sit a median ${Math.abs(med(a.map(r=>(r.m.p/r.m.h52-1)*100))).toFixed(0)}% below their 52-week high`}
+const MAG=['AAPL','MSFT','GOOGL','AMZN','META','NVDA','TSLA','SPCX'];
+function c7(s){const W=s.clientWidth;if(!W)return;const a=MAG.map(t=>D.find(r=>r.t===t)).filter(Boolean),sm=W<620;
+ const cols=sm?[['Score','sc'],['YTD','ytd'],['Value','mv']]:[['Accounting score','sc'],['Financing score','ov'],['YTD move','ytd'],['Below 52-week high','off'],['Market value','mv']];
+ const lw=sm?64:170,rh=36,top=28,H=top+a.length*rh+6;s.parentElement.style.height=H+'px';const cw=(W-lw)/cols.length,pad=10;let o='';
+ cols.forEach(([h],i)=>o+=`<text x="${lw+cw*i+pad}" y="14" fill="${TXT}" font-size="11.5">${esc(h)}</text>`);
+ const mvMax=Math.max(...a.map(r=>r.m?.mcap||0));
+ a.forEach((r,j)=>{const y=top+j*rh,m=r.m||{},cy=y+rh/2;o+=`<g data-t="${esc(r.t)}" data-tip="${esc(`${r.t} ${r.n}\n${verdict(r)}${r.comp!=null?' '+f0(r.comp):''}\nYTD ${pct(m.ytd)}, ${pct(offH(r))} from 52-week high\nMarket value $${((m.mcap||0)/1000).toFixed(2)}tn`)}"><rect x="0" y="${y}" width="${W}" height="${rh}" fill="${j%2?'transparent':'#0E0E0E'}"/>`;
+  o+=`<text x="8" y="${cy+5}" fill="#FFFFFF" font-size="13.5" font-weight="800">${esc(r.t)}</text>`+(sm?'':`<text x="64" y="${cy+5}" fill="${TXT}" font-size="12">${esc(r.n.length>13?r.n.slice(0,12)+'…':r.n)}</text>`);
+  cols.forEach(([h,k],i)=>{const x0=lw+cw*i+pad,w=cw-2*pad-34;let v,txt,col,bw,bx=x0;
+   if(k==='sc'){v=r.comp;txt=v==null?'n/a':f1(v);col=TC[rag(r)];bw=v==null?0:w*v/100}
+   else if(k==='ov'){v=r.ov;txt=v==null?'n/a':String(v);col='#FB8B1E';bw=v==null?0:w*v/100}
+   else if(k==='ytd'){v=m.ytd;txt=pct(v);col=(v??0)>=0?TC.G:TC.R;const mid=x0+w/2,c=Math.max(-50,Math.min(50,v??0));bw=Math.abs(c)/50*w/2;bx=c>=0?mid:mid-bw;o+=`<line x1="${mid}" x2="${mid}" y1="${y+6}" y2="${y+rh-6}" stroke="#4D4D4D"/>`}
+   else if(k==='off'){v=offH(r);txt=pct(v);col='#FF8A84';bw=w*Math.min(60,Math.abs(v??0))/60}
+   else{v=m.mcap;txt='$'+((v||0)/1000).toFixed(1)+'tn';col='#3FA9F5';bw=w*(v||0)/mvMax}
+   o+=`<rect x="${x0}" y="${cy-6}" width="${w}" height="12" fill="#1F1F1F" rx="2"/><rect x="${bx}" y="${cy-6}" width="${Math.max(0,bw)}" height="12" fill="${col}" rx="2"/><text x="${x0+w+6}" y="${cy+4}" fill="#FFFFFF" font-size="12" font-weight="700">${esc(txt)}</text>`});o+='</g>'});
+ s.innerHTML=o;const red=a.filter(r=>r.comp!=null&&r.comp>=40).map(r=>r.n),mag=a.filter(r=>r.t!=='SPCX');
+ $('c7t').textContent=red.length===1?`${red[0]} is the only Magnificent 7 name in the red zone. The other six score under 40.`:`${red.length} of the Magnificent 7 score 40 or more`}
+
+
+/* ---------- the Enron test: M-score tracker ---------- */
+const DRV={DSRI:'Receivables outgrowing sales',GMI:'Gross margin falling',AQI:'More hard-to-value assets',SGI:'Fast sales growth',DEPI:'Slower depreciation',SGAI:'Overheads',TATA:'Profit ahead of cash',LVGI:'More leverage'};
+const mz=v=>v==null?'':v>=-1.78?'mz2':v>=-2.22?'mz1':'mz0';
+const mf=v=>v==null?'–':Math.abs(v)>=20?(v>0?'>20':'<−20'):(v<0?'−':'+')+Math.abs(v).toFixed(2);
+const MM=r=>r.mh&&r.mh[1]?r.mh[1].m:null;
+function spark(r){const v=(r.mh||[]).map(b=>b?Math.max(-4,Math.min(2,b.m)):null);const W=78,H=24,X=i=>6+i*33,Y=m=>H-3-(H-6)*(m+4)/6;let o=`<svg width="${W}" height="${H}" aria-hidden="true"><line x1="0" x2="${W}" y1="${Y(-1.78)}" y2="${Y(-1.78)}" stroke="#FF433D" stroke-dasharray="2 2" opacity=".7"/>`;
+ const pts=v.map((m,i)=>m==null?null:[X(i),Y(m)]).filter(Boolean);if(pts.length>1)o+=`<polyline points="${pts.map(p=>p.join(',')).join(' ')}" fill="none" stroke="#ABABAB" stroke-width="1.5"/>`;
+ v.forEach((m,i)=>{if(m!=null)o+=`<circle cx="${X(i)}" cy="${Y(m)}" r="3.2" fill="${m>=-1.78?'#FF433D':m>=-2.22?'#FFA028':'#4AF6C3'}"/>`});return o+'</svg>'}
+function mtracker(){const a=D.filter(r=>MM(r)!=null),red=a.filter(r=>MM(r)>=-1.78),grey=a.filter(r=>MM(r)>=-2.22&&MM(r)<-1.78),exr=red.filter(r=>r.mh[1].ex>=-1.78);
+ const newin=red.filter(r=>r.mh[0]&&r.mh[0].m<-1.78),pulse=a.filter(r=>r.mh[2]&&r.mh[2].m>=-1.78),cnt={};red.forEach(r=>{const d=r.mh[1].d;if(d)cnt[d]=(cnt[d]||0)+1});
+ const K=[[`${red.length}/${a.length}`,'Above −1.78 on the last fiscal year','The Enron line. Start reading the filings.'],[exr.length,'Still above with growth taken out','Flags that growth alone does not explain.'],[grey.length,'In the grey zone','Between −2.22 and −1.78. Watch the next 10-K.'],[newin.length,'Crossed the line this year','Below −1.78 the year before, above it now.'],[pulse.length,'Above the line on the latest 12 months','The early read from the last 10-Q.']];
+ $('mk').innerHTML=K.map(k=>`<div class="kpi"><b>${esc(k[0])}</b><span>${esc(k[1])}</span><em>${esc(k[2])}</em></div>`).join('');
+ const books=(cnt.DSRI||0)+(cnt.TATA||0),grow=cnt.SGI||0;
+ $('mdek').textContent=`Of the ${red.length} companies above the line, ${books} are there mainly because receivables are outgrowing sales or profit is running ahead of cash. Those are the readings to take most seriously. ${grow} are there mainly on sales growth. ${newin.length?`${newin.slice(0,6).map(r=>r.t).join(', ')}${newin.length>6?' and others':''} crossed the line in the last fiscal year.`:''}`;
+ const rows=a.filter(r=>MM(r)>=-2.22||(r.mh[2]&&r.mh[2].m>=-2.22)).sort((x,y)=>MM(y)-MM(x));
+ $('mtb').innerHTML=rows.map(r=>{const b=r.mh,d=b[1].d;return `<tr data-t="${esc(r.t)}" tabindex="0"><td data-l="Company" class="nm"><b>${esc(r.t)}</b><span>${esc(r.n)}</span></td><td data-l="Prior year" class="${mz(b[0]?.m)}">${mf(b[0]?.m)}</td><td data-l="Last FY" class="${mz(b[1].m)}"><b>${mf(b[1].m)}</b></td><td data-l="Last 12m" class="${mz(b[2]?.m)}">${b[2]?mf(b[2].m):'same as FY'}</td><td data-l="Trend">${spark(r)}</td><td data-l="Growth out" class="${mz(b[1].ex)}">${mf(b[1].ex)}</td><td data-l="Driver" class="drv">${esc(d?DRV[d]:'–')}</td><td data-l="Band"><span class="pill ${rag(r)}">${esc(verdict(r))}</span> ${f1(r.comp)}</td><td data-l="YTD" class="${cls(r.m?.ytd)}">${pct(r.m?.ytd)}</td></tr>`}).join('')}
+function c8(s){const W=s.clientWidth,H=s.clientHeight;if(!W)return;const lo=-4.5,hi=1.5,L=8,R=8,Tp=30,B=26,cy=(Tp+H-B)/2,rad=W<520?4:5;
+ const X=v=>L+(W-L-R)*(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo);const a=D.filter(r=>MM(r)!=null).sort((x,y)=>MM(x)-MM(y));
+ let o=`<rect x="${X(-1.78)}" y="${Tp}" width="${X(hi)-X(-1.78)}" height="${H-Tp-B}" fill="#FF433D" opacity=".12"/><rect x="${X(-2.22)}" y="${Tp}" width="${X(-1.78)-X(-2.22)}" height="${H-Tp-B}" fill="#FFA028" opacity=".12"/>`;
+ for(let v=-4;v<=1;v++)o+=`<line x1="${X(v)}" x2="${X(v)}" y1="${Tp}" y2="${H-B}" stroke="${GRID}"/>`+T(X(v),H-8,(v<0?'−':v>0?'+':'')+Math.abs(v),'text-anchor="middle"');
+ o+=`<line x1="${X(-1.78)}" x2="${X(-1.78)}" y1="${Tp-6}" y2="${H-B}" stroke="#FF433D" stroke-width="2"/><text x="${X(-1.78)+5}" y="${Tp-10}" fill="#FF5A54" font-size="12" font-weight="700">−1.78 manipulator line</text><text x="${X(-2.22)-5}" y="${Tp-10}" fill="#FFA028" font-size="11.5" text-anchor="end">grey zone from −2.22</text>`;
+ const placed=[];let lab=[];
+ for(const r of a){const x=X(MM(r));let y=cy,k=0;while(placed.some(p=>Math.abs(p[0]-x)<2*rad+1&&Math.abs(p[1]-y)<2*rad+1)){k++;y=cy+(k%2?1:-1)*Math.ceil(k/2)*(2*rad+1)}
+  placed.push([x,y]);const m=MM(r),c=m>=-1.78?'R':m>=-2.22?'A':'G';o+=`<circle class="hot" cx="${x}" cy="${y}" r="${rad}" fill="${TC[c]}" fill-opacity=".9" data-t="${esc(r.t)}" data-tip="${esc(`${r.t} ${r.n}\nM-score ${mf(m)} on ${r.mp?r.mp[2]:'last FY'}\nGrowth taken out ${mf(r.mh[1].ex)}\nMain driver ${r.mh[1].d?DRV[r.mh[1].d]:'none'}`)}"/>`;if(m>=-1.78)lab.push([x,y,r.t])}
+ const pl=[];for(const[x,y,t]of lab.reverse()){const w=t.length*7,bx=x+rad+3,by=y+4;if(bx+w>W-R||pl.some(p=>Math.abs(p[0]-bx)<w&&Math.abs(p[1]-by)<12)||placed.some(p=>p[0]>bx-rad&&p[0]<bx+w+rad&&Math.abs(p[1]-y)<rad*2))continue;pl.push([bx,by]);o+=`<text x="${bx}" y="${by}" fill="#F2F2F2" font-size="11" pointer-events="none">${esc(t)}</text>`}
+ const off=a.filter(r=>MM(r)>hi);if(off.length)o+=`<text x="${W-R}" y="${H-B-8}" text-anchor="end" fill="#FF5A54" font-size="11.5" font-weight="700">${off.length} beyond +1.5: ${esc(off.map(r=>r.t).reverse().join(', '))}</text>`;
+ s.innerHTML=o;const red=a.filter(r=>MM(r)>=-1.78).length;$('c8t').textContent=`${red} of ${a.length} companies sit above the line Cornell used on Enron`}
+function c9(s){const W=s.clientWidth;if(!W)return;const a=D.filter(r=>r.ob&&r.ob.pct!=null&&r.ob.pct>=0.01).sort((x,y)=>y.ob.pct-x.ob.pct).slice(0,16);
+ const sm=W<560,lw=sm?62:110,rw=sm?92:170,rh=24,top=10,H=top+a.length*rh+26;s.parentElement.style.height=H+'px';
+ const mx=Math.max(1,...a.map(r=>r.ob.pct)),X=v=>lw+(W-lw-rw)*Math.min(v,mx)/mx,SC={L:'#FB8B1E',G:'#FF433D',V:'#3FA9F5'};let o='';
+ for(const v of [0.15,0.5,1])if(v<=mx)o+=`<line x1="${X(v)}" x2="${X(v)}" y1="${top-4}" y2="${H-22}" stroke="${v===1?GRID:'#8C8C8C'}" ${v===1?'':'stroke-dasharray="4 3"'}/>`+T(X(v),H-6,Math.round(v*100)+'%','text-anchor="middle"');
+ a.forEach((r,j)=>{const b=r.ob,y=top+j*rh,cy=y+rh/2,ta=b.tot/b.pct;let x=lw;
+  const tip=`${r.t} ${r.n}\n${verdict(r)}${r.comp!=null?' '+f0(r.comp):''} on the books\nLeases not yet started ${obm(b.L,b.cur)}\nGuarantees ${obm(b.G,b.cur)}\nVehicles ${obm(b.V,b.cur)}\n${(b.pct*100).toFixed(0)}% of total assets`;
+  o+=`<g data-t="${esc(r.t)}" data-tip="${esc(tip)}" class="hot"><rect x="0" y="${y}" width="${W}" height="${rh}" fill="transparent"/><circle cx="${lw-10}" cy="${cy}" r="4.5" fill="${TC[rag(r)]}"/><text x="${lw-20}" y="${cy+4}" text-anchor="end" fill="#FFFFFF" font-size="12" font-weight="700">${esc(r.t)}</text>`;
+  for(const k of ['L','G','V']){const v=b[k];if(!v)continue;const w=Math.max(1,X(v/ta)-lw);o+=`<rect x="${x}" y="${cy-7}" width="${w}" height="14" fill="${SC[k]}"/>`;x+=w}
+  o+=`<text x="${x+6}" y="${cy+4}" fill="#FFFFFF" font-size="12" font-weight="700">${(b.pct*100).toFixed(0)}%<tspan fill="${TXT}" font-weight="400"> ${esc(obm(b.tot,b.cur))}</tspan></text></g>`});
+ s.innerHTML=o;const hi=D.filter(r=>(r.ob?.pct??0)>=0.15),hc=hi.filter(r=>verdict(r)==='Lower');
+ $('c9t').textContent=`${hc.length} of the ${hi.length} names with 15% or more of their assets in off-balance-sheet commitments score Lower on the books`}
+/* ---------- sector treemap ---------- */
+function squarify(items,x,y,w,h){const out=[],tot=items.reduce((a,b)=>a+b.v,0);if(!tot||w<=0||h<=0)return out;const sc=w*h/tot;let rest=items.slice(),X=x,Y=y,Wd=w,Ht=h;
+ while(rest.length){const sh=Math.min(Wd,Ht);let row=[],best=Infinity;
+  for(const it of rest){const r2=[...row,it],s=r2.reduce((a,b)=>a+b.v*sc,0),mx=Math.max(...r2.map(b=>b.v*sc)),mn=Math.min(...r2.map(b=>b.v*sc)),worst=Math.max(sh*sh*mx/(s*s),(s*s)/(sh*sh*mn));if(worst<=best){best=worst;row=r2}else break}
+  rest=rest.slice(row.length);const s=row.reduce((a,b)=>a+b.v*sc,0);
+  if(Wd>=Ht){const cw=s/Ht;let yy=Y;for(const it of row){const hh=it.v*sc/cw;out.push({...it,x:X,y:yy,w:cw,h:hh});yy+=hh}X+=cw;Wd-=cw}
+  else{const chh=s/Wd;let xx=X;for(const it of row){const ww=it.v*sc/chh;out.push({...it,x:xx,y:Y,w:ww,h:chh});xx+=ww}Y+=chh;Ht-=chh}}
+ return out}
+function mix(a,b,t){return'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join(',')+')'}
+function tmColor(r,k){const N=[38,38,40],UP=[0,150,100],DN=[200,45,40];
+ if(k==='acc'){if(r.comp==null)return'#3A3A3A';return r.comp>=40?'#C8372F':r.comp>=20?'#C77A12':'#1F7F62'}
+ const v=k==='chg'?r.m?.chg:r.m?.ytd,cap=k==='chg'?5:60;if(!num(v))return'#3A3A3A';const t=Math.max(-1,Math.min(1,v/cap));return t>=0?mix(N,UP,t):mix(N,DN,-t)}
+function c10(s){const W0=s.clientWidth,H0=s.clientHeight;if(!W0)return;const k=$('tmM').value,sm=W0<620;
+ const a=D.filter(r=>num(r.m?.mcap)&&r.m.mcap>0),gs={};for(const r of a)(gs[r.sl]=gs[r.sl]||[]).push(r);
+ const L1=squarify(Object.entries(gs).map(([sl,rs])=>({sl,rs,v:rs.reduce((x,r)=>x+r.m.mcap,0)})).sort((x,y)=>y.v-x.v),0,0,W0,H0);let o='';
+ for(const g of L1){const top=g.w>70&&g.h>40?16:0;o+=`<rect x="${g.x}" y="${g.y}" width="${g.w}" height="${g.h}" fill="#000" stroke="#000" stroke-width="2"/>`;
+  const L2=squarify(g.rs.map(r=>({r,v:r.m.mcap})).sort((x,y)=>y.v-x.v),g.x+1,g.y+top+1,g.w-2,g.h-top-2);
+  for(const b of L2){const r=b.r,val=k==='acc'?(r.comp==null?'no score':f1(r.comp)):pct(k==='chg'?r.m.chg:r.m.ytd,k==='chg'?1:0);
+   o+=`<rect class="hot" x="${b.x+.5}" y="${b.y+.5}" width="${Math.max(0,b.w-1)}" height="${Math.max(0,b.h-1)}" fill="${tmColor(r,k)}" data-t="${esc(r.t)}" data-tip="${esc(`${r.t} ${r.n}\n${r.sl}\nMarket value $${(r.m.mcap/1000).toFixed(2)}tn\nLast session ${pct(r.m.chg,1)}, YTD ${pct(r.m.ytd)}\nAccounting ${r.comp==null?'no score':f1(r.comp)+', '+verdict(r)}`)}"/>`;
+   if(b.w>34&&b.h>17){const fs=Math.max(10,Math.min(16,Math.sqrt(b.w*b.h)/7));o+=`<text x="${b.x+5}" y="${b.y+fs+3}" fill="#fff" font-size="${fs.toFixed(0)}" font-weight="700" pointer-events="none">${esc(r.t)}</text>`;if(b.h>fs*2+10&&b.w>46)o+=`<text x="${b.x+5}" y="${b.y+2*fs+6}" fill="#E6E6E6" font-size="${(fs*.8).toFixed(0)}" pointer-events="none">${esc(val)}</text>`}}
+  if(top)o+=`<text x="${g.x+5}" y="${g.y+12}" fill="#FB8B1E" font-size="11" font-weight="700" pointer-events="none">${esc((sm&&g.sl.length>18?g.sl.slice(0,17)+'…':g.sl).toUpperCase())}</text>`}
+ s.innerHTML=o;const tot=a.reduce((x,r)=>x+r.m.mcap,0);
+ if(k==='acc'){const ev=a.filter(r=>r.comp>=40).reduce((x,r)=>x+r.m.mcap,0);$('c10t').textContent=`Elevated companies hold $${(ev/1000).toFixed(1)}tn of the $${(tot/1000).toFixed(1)}tn in market value`;$('c10l').textContent='Colour: red is Elevated, amber Monitor, green Lower, grey no score. Area: market value. Market value in a band is not money at risk.'}
+ else{const f=k==='chg'?'chg':'ytd',cw=a.filter(r=>num(r.m[f])).reduce((x,r)=>x+r.m.mcap*r.m[f],0)/a.filter(r=>num(r.m[f])).reduce((x,r)=>x+r.m.mcap,0),up=a.filter(r=>(r.m[f]??0)>0).length;
+  $('c10t').textContent=`${k==='chg'?'Last session':'This year'}: ${pct(cw,k==='chg'?1:0)} weighted by market value, with ${up} of ${a.length} companies up`;
+  $('c10l').textContent=`Colour: green up, red down, full colour at ${k==='chg'?'±5%':'±60%'}. Area: market value. A weighted move is driven by the largest companies, so the count of risers is shown too.`}}
+const CH={c7,c1,c2,c3,c4,c5,c6,c8,c9,c10};const ro2=new ResizeObserver(es=>es.forEach(e=>CH[e.target.id]&&CH[e.target.id](e.target)));
+Object.keys(CH).forEach(k=>ro2.observe($(k)));
+function charts(){Object.entries(CH).forEach(([k,f])=>f($(k)))}
+function render(){head();actions();drawMap();bars();table();lanes();mtracker();fin();filings();dict();searchList();charts();mapSrc()}
+/* ---------- views (tabs) ---------- */
+const VIEWS=['overview','screener','sectors','quality','financing','filings','method'];
+function setView(v,keep){if(!VIEWS.includes(v))v='overview';VIEW=v;document.querySelectorAll('.view').forEach(s=>s.hidden=s.dataset.view!==v);
+ document.querySelectorAll('#tabs [role=tab]').forEach(b=>{const on=b.dataset.view===v;b.setAttribute('aria-selected',String(on));b.tabIndex=on?0:-1});
+ if(!keep)setHash();if(typeof postH==='function')setTimeout(postH,50);const tb=document.querySelector('.tabs');if(tb&&tb.getBoundingClientRect().top<0)tb.scrollIntoView({block:'start'})}
+let NAV=false;
+function setHash(){if(NAV)return;try{const p=[];if(VIEW!=='overview')p.push('tab='+VIEW);if(CUR)p.push('co='+encodeURIComponent(CUR));const u=p.length?'#'+p.join('&'):location.pathname+location.search;if((p.length?'#'+p.join('&'):'')===location.hash)return;history.pushState(null,'',u)}catch(e){}}
+addEventListener('popstate',()=>{NAV=true;try{const q=new URLSearchParams(location.hash.slice(1));setView(q.get('tab')||'overview',true);const co=q.get('co');if(co)openCo(co);else if(!$('drawer').hidden)closeCo()}finally{NAV=false}});
+$('tabs').addEventListener('click',e=>{const b=e.target.closest('[role=tab]');if(b)setView(b.dataset.view)});
+$('tabs').addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight'].includes(e.key))return;const i=VIEWS.indexOf(VIEW)+(e.key==='ArrowRight'?1:-1),v=VIEWS[(i+VIEWS.length)%VIEWS.length];setView(v);document.querySelector(`#tabs [data-view="${v}"]`).focus()});
+$('tmM').addEventListener('input',()=>c10($('c10')));
+/* ---------- presets ---------- */
+const PRESETS=[['all','All companies',{}],['elev','Elevated',{fV:'Elevated'}],['div','Elevated, positive trend',{fQ:'unpriced'}],['comb','Elevated, negative trend',{fQ:'priced'}],['prov','Provisional scores',{fP:1}],['fin','Financing assessed',{fA:1}],['ob','Off balance sheet 15%+',{fO:1}],['mscore','M-score above −1.78',{fB:1}],['draw','Lower, 30%+ below high',{fV:'Lower',fD:1}]];
+$('presets').innerHTML=PRESETS.map(([k,l])=>`<button type="button" data-p="${k}">${esc(l)}</button>`).join('');
+function markPreset(){document.querySelectorAll('#presets button').forEach(b=>b.classList.toggle('on',b.dataset.p===PRESET))}
+function applyPreset(k){const p=(PRESETS.find(x=>x[0]===k)||PRESETS[0])[2];$('q').value='';['fSl','fV','fQ'].forEach(i=>$(i).value=p[i]||'');FILTERS.forEach(i=>$(i).checked=!!p[i]);PRESET=k;GS={};markPreset();moreN();table()}
+$('presets').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(b)applyPreset(b.dataset.p)});
+$('scope').addEventListener('click',e=>{const b=e.target.closest('[data-clear]');if(!b)return;const k=b.dataset.clear,el=$(k);if(el.type==='checkbox')el.checked=false;else el.value='';PRESET='';markPreset();GS={};moreN();table()});
+/* ---------- CSV export ---------- */
+const DICT=[['ticker','Exchange ticker','Universe list'],['company','Company name','SEC EDGAR'],['sector_group','Part of the AI supply chain','KauserOS universe'],['signal_band','Elevated, Monitor, Lower or Insufficient data','Accounting score'],['accounting_score','0 to 100 from the tests that ran, full precision','SEC XBRL, model '+MODEL],['tests_run','Tests with the data to run, out of 13','SEC XBRL'],['weighted_coverage','Sum of the weights of the tests that ran, out of 100','SEC XBRL'],['provisional','1 if 7 or fewer tests ran','Model rule'],['financing_score','0 to 100 from eight questions; blank if not assessed','Filings and dated research'],['composite_70_30','0.7 accounting plus 0.3 financing; blank unless both exist','Model rule'],['red_tests','Tests failed outright','SEC XBRL'],['off_balance_sheet_pct_assets','Leases not started, guarantees and vehicles over total assets','Latest 10-Q, 10-K or 20-F, read by hand'],['m_score_last_fy','Beneish M-score, last fiscal year against the one before','SEC XBRL'],['latest_period','Latest period behind the score','SEC XBRL'],['price','Last price, reporting currency of the listing','StockAnalysis'],['day_pct','Move in the last session, %','StockAnalysis'],['ytd_pct','Move since 1 January, %','StockAnalysis'],['vs_ma200_pct','Price against the 200-day average, %','StockAnalysis'],['off_52w_high_pct','Price against the 52-week high, %','StockAnalysis'],['short_float_pct','Short interest as % of float, reported twice a month','StockAnalysis'],['scores_as_of','Date of the accounting score run','Pipeline'],['prices_as_of','Time prices were captured, UTC','Pipeline'],['model_version','Scoring model version','Pipeline']];
+function dict(){$('dict').innerHTML=DICT.map(d=>`<tr><td>${esc(d[0])}</td><td>${esc(d[1])}</td><td>${esc(d[2])}</td></tr>`).join('')}
+function latestPer(r){const p=r.mp||[];const l=p[3]&&/^TTM [A-Z]/.test(p[3])?p[3]:p[2]||'';return l}
+$('csv').addEventListener('click',async()=>{const rows=filtered(),q=v=>v==null||v===''?'':typeof v==='number'?String(+v.toFixed(4)):/[",\n]/.test(v)?'"'+String(v).replace(/"/g,'""')+'"':String(v);
+ const out=[DICT.map(d=>d[0]).join(',')].concat(rows.map(r=>[r.t,r.n,r.sl,verdict(r),r.comp,r.comp==null?null:r.tr,r.comp==null?null:r.wc,r.comp==null?null:(r.prov?1:0),r.ov,r.cmp,r.comp==null?null:reds(r),r.ob&&r.ob.pct!=null&&(r.ob.known||r.ob.tot)?r.ob.pct*100:null,MM(r),latestPer(r),r.m?.p,r.m?.chg,r.m?.ytd,vs200(r),offH(r),r.m?.short,SCORED_AT,new Date(mktAt).toISOString(),MODEL].map(q).join(',')));
+ const fn=`ai-supply-chain-pulse-${SCORED_AT}.csv`,text=out.join('\n');
+ if(!WEB){let dl=null;try{dl=await window.claude.use('downloads')}catch(e){}if(!dl){say('Export is not available in this view.');return}try{await dl.save({filename:fn,data:text});say(`Saved ${rows.length} companies to ${fn}.`)}catch(e){say(e&&e.code==='declined'?'Export cancelled.':`Export did not complete (${(e&&e.code)||'error'}).`)}return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download=fn;a.target='_self';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)});
+/* ---------- financing view ---------- */
+function fin(){const a=D.filter(r=>r.ov!=null).sort((x,y)=>y.ov-x.ov),two=a.filter(r=>(r.fq||[]).some(v=>v===2)),ob=D.filter(r=>(r.ob?.pct??0)>=0.15);
+ const K=[[a.length,`Companies assessed, of ${D.length}`,'The rest have no view yet, not a clean one.'],[two.length,'With a large finding','At least one question scored 2.'],[f1(med(a.map(r=>r.ov))),'Median financing score','Among the assessed companies.'],[ob.length,'Off balance sheet 15%+','Of total assets, across all companies read.']];
+ $('fk').innerHTML=K.map(k=>`<div class="kpi"><b>${esc(k[0])}</b><span>${esc(k[1])}</span><em>${esc(k[2])}</em></div>`).join('');
+ $('fkfoot').textContent=`Financing research as of ${FIN_AT}. Coverage is ${(100*a.length/D.length).toFixed(1)}% of the universe, so the assessed group is not a sample of the whole.`;
+ $('fin').innerHTML=`<thead><tr><th>Company</th><th>Band</th><th>Acct score</th><th>Financing</th><th>Composite</th>${[1,2,3,4,5,6,7,8].map(i=>`<th title="Question ${i}">Q${i}</th>`).join('')}</tr></thead><tbody>`+a.map(r=>`<tr data-t="${esc(r.t)}" tabindex="0"><td class="nm"><b>${esc(r.t)}</b><span>${esc(r.n)}</span></td><td><span class="pill ${rag(r)}">${esc(verdict(r))}</span></td><td>${f1(r.comp)}</td><td><b>${r.ov}</b></td><td>${r.cmp==null?'–':f1(r.cmp)}</td>${(r.fq||Array(8).fill(null)).map(v=>`<td class="fq q${v??'x'}">${v??'–'}</td>`).join('')}</tr>`).join('')+'</tbody>'}
+/* ---------- filings view ---------- */
+const MON={Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
+function perDate(l){const m=/([A-Z][a-z]{2})-(\d{2})/.exec(l||'');return m?new Date(Date.UTC(2000+ +m[2],MON[m[1]]+1,0)):null}
+function filings(){const fl=D.filter(r=>secFlag(r)),pend=D.filter(r=>r.sec.some(x=>/^(10-Q|10-K|20-F)$/.test(x.form))),sd=new Date(SCORED_AT+'T00:00:00Z');
+ const ages=D.filter(r=>r.comp!=null).map(r=>{const l=latestPer(r),d=perDate(l);return{r,l,mo:d?Math.round((sd-d)/2.63e9):null}}).filter(x=>x.mo!=null).sort((a,b)=>b.mo-a.mo);
+ const K=[[secThrough?fmtDay(secThrough):'Not run','Filing scan','Covers filings since the score date.'],[secThrough?fl.length:'–','Filing flags','New, amended or late filings.'],[secThrough?pend.length:'–','Score pending','A new 10-Q, 10-K or 20-F not yet scored.'],[ages.filter(x=>x.mo>=6).length,'Scores on data 6+ months old','Mostly annual-only filers.']];
+ $('flk').innerHTML=K.map(k=>`<div class="kpi"><b>${esc(k[0])}</b><span>${esc(k[1])}</span><em>${esc(k[2])}</em></div>`).join('');
+ $('flist').innerHTML=!secThrough?`<p class="q">${WEB?'The filing scan runs with the monthly re-score. Scores use the filings on record at '+fmtDay(SCORED_AT)+'.':'Use SEC filing scan in the header to check filings since '+fmtDay(SCORED_AT)+'.'}</p>`:fl.length?`<div class="scroll"><table><thead><tr><th>Company</th><th>Form</th><th>Filed</th><th>What it means</th></tr></thead><tbody>`+D.flatMap(r=>r.sec.map(x=>({r,x}))).sort((a,b)=>b.x.filed.localeCompare(a.x.filed)).map(({r,x})=>`<tr data-t="${esc(r.t)}" tabindex="0"><td class="nm"><b>${esc(r.t)}</b><span>${esc(r.n)}</span></td><td>${/^https:\/\//.test(x.url)?`<a href="${esc(x.url)}">${esc(x.form)}</a>`:esc(x.form)}</td><td>${esc(x.filed)}</td><td style="white-space:normal;text-align:left">${/^NT/.test(x.form)?'Late-filing notice':/\/A$/.test(x.form)?'Amended report':'New periodic report, score due a re-run'}</td></tr>`).join('')+'</tbody></table></div>':'<p class="q">No new, amended or late filings for companies on the board since scoring.</p>';
+ $('age').innerHTML=`<thead><tr><th>Company</th><th>Band</th><th>Latest period</th><th>Months before scoring</th></tr></thead><tbody>`+ages.slice(0,15).map(x=>`<tr data-t="${esc(x.r.t)}" tabindex="0"><td class="nm"><b>${esc(x.r.t)}</b><span>${esc(x.r.n)}</span></td><td><span class="pill ${rag(x.r)}">${esc(verdict(x.r))}</span></td><td>${esc(x.l)}</td><td>${x.mo}</td></tr>`).join('')+'</tbody>'}
+/* ---------- company research panel ---------- */
+function wf(r){const p=pts(r),items=p.map((v,i)=>({i,v,s:r.s[i]})).filter(x=>x.v>0).sort((a,b)=>b.v-a.v);if(!items.length)return'<p class="q">No test adds points. Every test that ran passed.</p>';
+ const n=items.length+1,Wd=560,H=230,L=34,R=8,Tp=22,B=40,cw=(Wd-L-R)/n,mx=Math.max(40,r.comp*1.15),Y=v=>Tp+(H-Tp-B)*(1-v/mx);let o='',cum=0;
+ for(let v=0;v<=mx;v+=20)o+=`<line x1="${L}" x2="${Wd-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="#262626"/><text x="${L-6}" y="${Y(v)+4}" fill="#9A9A9A" font-size="10.5" text-anchor="end">${v}</text>`;
+ items.forEach((x,k)=>{const x0=L+k*cw+3,w=cw-6;o+=`<rect x="${x0}" y="${Y(cum+x.v)}" width="${w}" height="${Y(cum)-Y(cum+x.v)}" fill="${x.s===2?'#FF433D':'#FFA028'}" data-tip="${esc(`T${x.i+1} ${TN[x.i]}\n${x.s===2?'Red':'Amber'}, adds ${x.v.toFixed(1)} points\nObserved ${fv(x.i,r.v[x.i])}`)}"/><text x="${x0+w/2}" y="${Y(cum+x.v)-4}" fill="#F2F2F2" font-size="10.5" text-anchor="middle">+${x.v.toFixed(1)}</text><text x="${x0+w/2}" y="${H-B+14}" fill="#B3B3B3" font-size="10.5" text-anchor="middle">T${x.i+1}</text>`;
+  if(k<items.length-1)o+=`<line x1="${x0+w}" x2="${x0+cw+3}" y1="${Y(cum+x.v)}" y2="${Y(cum+x.v)}" stroke="#555" stroke-dasharray="2 2"/>`;cum+=x.v});
+ const x0=L+items.length*cw+3,w=cw-6;o+=`<rect x="${x0}" y="${Y(r.comp)}" width="${w}" height="${Y(0)-Y(r.comp)}" fill="#D9D9D9"/><text x="${x0+w/2}" y="${Y(r.comp)-4}" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">${f1(r.comp)}</text><text x="${x0+w/2}" y="${H-B+14}" fill="#B3B3B3" font-size="10.5" text-anchor="middle">Total</text>`;
+ o+=`<text x="${L}" y="${H-6}" fill="#9A9A9A" font-size="10.5">Points per test, highest first. Red is a clear fail, amber borderline.</text>`;
+ return `<svg class="wf" viewBox="0 0 ${Wd} ${H}" role="img" aria-label="Score contribution by test">${o}</svg>`}
+function coPanel(r){const m=r.m||{},p=pts(r),notRun=r.s.map((v,i)=>v==null?i:null).filter(v=>v!=null),f=secFlag(r);
+ const ev=[];if(r.cik)ev.push(`<a class="tbtn" href="https://www.sec.gov/cgi-bin/browse-edgar?action=getcompany&CIK=${r.cik}&type=10-&dateb=&owner=include&count=40">EDGAR filings</a>`);if(r.ob&&/^https:\/\//.test(r.ob.url||''))ev.push(`<a class="tbtn" href="${esc(r.ob.url)}">Latest ${esc(r.ob.form||'filing')}</a>`);ev.push(`<a class="tbtn" href="https://stockanalysis.com/stocks/${esc((r.t==='PSTG'?'p':r.t).toLowerCase())}/">StockAnalysis</a>`);
+ const unc=[];if(r.comp==null)unc.push('No accounting score. The company has fewer than three fiscal years in XBRL.');if(r.prov)unc.push(`Provisional. Only ${r.tr} of 13 tests could run, carrying ${r.wc} of 100 weight points.`);else if(notRun.length)unc.push(`${notRun.length} of 13 tests could not run for lack of data: ${notRun.map(i=>'T'+(i+1)).join(', ')}. Missing tests are not passes.`);
+ unc.push(`The latest period scored is ${latestPer(r)||'not available'}. A quarter announced but not yet filed is not included.`);if(r.ov==null)unc.push('Circular financing not assessed. That is no view, not a clean result.');if(r.mh&&r.mh[1]){const imp=Object.entries(r.mh[1].x||{}).filter(([k,v])=>['GMI','AQI','DEPI','SGAI','LVGI'].includes(k)&&v===1).map(([k])=>k);if(imp.length)unc.push(`M-score indices set to the neutral value of 1 for lack of data: ${imp.join(', ')}.`)}
+ unc.push('Tests use one rulebook for every sector. Read the failed tests against how this business normally runs.');
+ const mh=r.mh&&r.mh[1]?`<div class="dsec"><h3>Beneish M-score</h3><p>${['Prior year','Last fiscal year','Latest 12 months'].map((l,i)=>`${l} <b class="${mz(r.mh[i]?.m)}">${mf(r.mh[i]?.m)}</b>`).join(' · ')} ${spark(r)}</p><p class="q">With growth taken out ${mf(r.mh[1].ex)}. Main driver: ${esc(r.mh[1].d?DRV[r.mh[1].d]:'none')}. Lines at −1.78 and −2.22 are this model's policy.</p></div>`:'';
+ const fq=r.ov!=null?`<div class="dsec"><h3>Circular financing · ${r.ov}/100</h3>${r.fq?`<p class="q">${r.fq.map((v,i)=>`Q${i+1} <b class="fq q${v}">${v}</b>`).join(' · ')}</p>`:''}${r.fe?`<p style="font-size:14px">${esc(r.fe)}</p>`:''}<p class="q">Composite, for reference: ${f1(r.cmp)}. It does not set the band.</p></div>`:'';
+ return `<div class="sgrid"><div><b class="${rag(r)}t">${f1(r.comp)}</b><span>Accounting score</span></div><div><b>${r.comp==null?'–':r.tr+'/13'}</b><span>Tests run · ${r.comp==null?'–':r.wc+'% weight'}</span></div><div><b>${r.ov??'n/a'}</b><span>Financing score</span></div><div><b>${obCell(r).replace(/<[^>]+>/g,'')}</b><span>Off balance sheet</span></div><div><b class="${cls(m.ytd)}">${pct(m.ytd)}</b><span>YTD move</span></div></div>
+ <div class="dsec"><h3>The read</h3><p class="two"><b>Books.</b> ${esc(r.comp==null?'No accounting score yet.':line1(r))}</p><p class="two"><b>Tape.</b> ${esc(line2(r))}</p></div>
+ ${r.comp!=null?`<div class="dsec"><h3>Why it scores ${f1(r.comp)}</h3>${wf(r)}</div>
+ <div class="dsec"><h3>All 13 tests</h3><div class="scroll"><table class="ttab"><thead><tr><th>Test</th><th>Observed</th><th>Amber</th><th>Red</th><th>Wt</th><th>Points</th></tr></thead><tbody>${TN.map((t,i)=>`<tr><td><span class="s${r.s[i]??'x'}">●</span> T${i+1} ${esc(t)}</td><td>${r.s[i]==null?'<span class="na">not run</span>':esc(fv(i,r.v[i]))}</td><td>${esc(GL[i][2]||'–')}</td><td>${esc(GL[i][3])}</td><td>${W[i]}</td><td>${p[i]==null?'–':p[i].toFixed(1)}</td></tr>`).join('')}</tbody></table></div></div>`:''}
+ ${fq}${r.ob?`<div class="dsec"><h3>Off balance sheet</h3>${obDetail(r)}</div>`:''}${mh}
+ <div class="dsec"><h3>Market</h3><p style="font-size:14px">Price ${money(m.p)} · last session ${pct(m.chg,1)} · ${rel(vs200(r))} · ${pct(offH(r))} from the 52-week high · 52-week range ${money(m.l52)} to ${money(m.h52)} · RSI ${f0(m.rsi)} · short interest ${num(m.short)?m.short.toFixed(1)+'%':'–'} · market value $${num(m.mcap)?m.mcap.toFixed(1):'–'}bn · P/E ${num(m.pe)?m.pe.toFixed(1):'–'}</p>${f?`<p class="two"><b>Filings.</b> ${esc(f.t)}.</p>`:''}</div>
+ <div class="dsec"><h3>What is uncertain</h3><ul class="unc">${unc.map(u=>`<li>${esc(u)}</li>`).join('')}</ul></div>
+ <div class="dsec"><h3>Evidence</h3><div class="evl">${ev.join('')}</div><p class="q" style="margin-top:8px">Scores ${fmtDay(SCORED_AT)} from SEC XBRL. Prices ${fmtD(mktAt)}. Model ${MODEL}.</p></div>`}
+function openCo(t){const r=D.find(x=>x.t===t);if(!r)return;CUR=t;tt.style.opacity=0;
+ $('dwT').innerHTML=`${esc(r.t)} <span class="pill ${rag(r)}" style="font-size:13px;vertical-align:middle">${esc(verdict(r))}</span>${r.prov?' <span class="prov">Provisional</span>':''}`;
+ $('dwS').textContent=`${r.n} · ${r.sl}${r.salp?' · named in the fund letter':''}`;$('dwB').innerHTML=coPanel(r);
+ const dw=$('drawer'),auto=window.parent!==window&&window.innerHeight>=document.documentElement.scrollHeight-8;dw.classList.toggle('inline',auto);dw.style.top=auto?Math.max(0,lastY-80)+'px':'';
+ dw.hidden=false;$('scrim').hidden=auto;dw.scrollTop=0;setHash();$('dwX').focus({preventScroll:true});if(auto)dw.scrollIntoView({block:'start',behavior:'smooth'})}
+function closeCo(){$('drawer').hidden=true;$('scrim').hidden=true;CUR=null;setHash();if(typeof postH==='function')setTimeout(postH,50)}
+$('dwX').addEventListener('click',closeCo);$('scrim').addEventListener('click',closeCo);
+$('dwLink').addEventListener('click',()=>{const u=location.href;(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>$('dwLink').textContent='Link copied',()=>$('dwLink').textContent='Copy the address bar');setTimeout(()=>$('dwLink').textContent='Copy link',2000)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('drawer').hidden)closeCo();if(e.key==='Enter'&&e.target.matches&&e.target.matches('[data-t][tabindex]')){e.preventDefault();openCo(e.target.dataset.t)}});
+/* ---------- one click handler for the whole page ---------- */
+document.addEventListener('click',e=>{lastY=e.pageY;
+ const g=e.target.closest('[data-goto]');if(g){e.preventDefault();if(!$('drawer').hidden)closeCo();setView(g.dataset.goto);if(g.dataset.preset)applyPreset(g.dataset.preset);return}
+ const j=e.target.closest('[data-jump]');if(j){const s=$(j.dataset.jump);if(s)s.scrollIntoView({behavior:'smooth',block:'start'});return}
+ if(e.target.closest('a,#drawer,#tb tr.grp,#presets,#scope,#tabs'))return;
+ const sl=e.target.closest('[data-sl]');if(sl){applyPreset('all');$('fSl').value=sl.dataset.sl;PRESET='';markPreset();table();setView('screener');return}
+ const t=e.target.closest('[data-t]');if(t)openCo(t.dataset.t)});
+/* tooltips for every chart */
+document.addEventListener('mousemove',e=>{const el=e.target.closest&&e.target.closest('[data-tip]');if(!el){tt.style.opacity=0;return}tt.textContent=el.dataset.tip;tt.style.opacity=1;tt.style.left=Math.min(e.clientX+14,innerWidth-270)+'px';tt.style.top=(e.clientY+14)+'px'});
+/* ---------- global company search ---------- */
+function searchList(){$('cos').innerHTML=D.map(r=>`<option value="${esc(r.t+' · '+r.n)}"></option>`).join('')}
+function findCo(v){v=(v||'').trim().toLowerCase();if(!v)return null;const t=v.split(' · ')[0];return D.find(r=>r.t.toLowerCase()===t)||D.find(r=>r.n.toLowerCase().startsWith(v))||D.find(r=>r.n.toLowerCase().includes(v))}
+$('gq').addEventListener('change',()=>{const r=findCo($('gq').value);if(r){openCo(r.t);$('gq').value=''}});
+$('gq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();const r=findCo($('gq').value);if(r){openCo(r.t);$('gq').value=''}}});
+function mapSrc(){const sc=D.filter(r=>r.comp!=null),ok=sc.filter(r=>vs200(r)!=null);$('mapSrc').textContent=`Accounting score from SEC XBRL, ${fmtDay(SCORED_AT)}. Price against the 200-day average from StockAnalysis, ${fmtD(mktAt)}. ${ok.length} of ${sc.length} scored companies plotted. ${sc.length-ok.length} lack a 200-day average and are left out.`}
+if(!WEB)document.querySelectorAll('.owner').forEach(e=>e.hidden=false);
+render();
+(function(){const h=new URLSearchParams(location.hash.slice(1));setView(h.get('tab')||'overview',true);markPreset();if(h.get('co'))openCo(h.get('co'))})();
+/* ---------- refresh through the viewer's Firecrawl connector ---------- */
+function unwrap(p){if(typeof p==='string'){try{return JSON.parse(p)}catch(e){return null}}return p}
+function find(o,k,d=0){if(!o||typeof o!=='object'||d>8)return undefined;if(k in o)return o[k];for(const v of Object.values(o)){const x=find(v,k,d+1);if(x!==undefined)return x}return undefined}
+function payloadOf(res){let p=unwrap(res&&res.payload);if(!p&&res&&res.content){const t=res.content.find(c=>c.type==='text');p=unwrap(t&&t.text)}return p}
+const say=t=>$('status').textContent=t;
+function errText(e,what){const c=e&&e.code;if(c==='needs_reauth')return`Reconnect Firecrawl in claude.ai Settings, Connectors, then try ${what} again.`;if(c==='server_not_connected')return'Add the Firecrawl connector in claude.ai Settings, Connectors to refresh.';if(c==='not_in_manifest'||c==='approval_required')return`${what} needs your approval for Firecrawl on this page. Click again and allow it.`;if(c==='blocked_by_policy')return'Your organisation blocks this Firecrawl tool.';if(c==='server_unavailable')return'Firecrawl did not answer. Wait a minute and try again.';if(c==='tool_error')return`Firecrawl reported an error on ${what}: ${String(e.message||'').slice(0,140)}`;return`${what} failed (${c||'unknown error'}).`}
+async function fc(input){return mcp.callTool('Firecrawl','alexandria_library_read',input,{cache:false})}
+async function refreshMarket(){say('Pulling prices for '+D.length+' names');
+ const syms=D.map(r=>r.t==='PSTG'?'P':r.t);
+ const res=await fc({objective:'Refresh price, YTD, 52-week, all-time and moving-average data for a forensic accounting watch list.',calls:[{provider:'stockanalysis-com',capability:'securities/stock_screener',options:{limit:200,symbols:syms,columns:COLS}}]});
+ const p=payloadOf(res),rows=find(p,'rows'),at=find(p,'observed_at_ms');if(!Array.isArray(rows)||!rows.length)throw{code:'tool_error',message:'No rows came back from the screener.'};
+ let n=0;for(const row of rows){const sym=String(row.symbol||'').toUpperCase(),t=sym==='P'?'PSTG':sym,r=D.find(x=>x.t===t),d=row.data||{};if(!r||!num(d.price))continue;
+  r.m={p:d.price,chg:d.change,mcap:num(d.marketCap)?d.marketCap/1e9:null,pe:d.peRatio,ytd:d.chYTD,y1:d.ch1y,h52:d.high52,l52:d.low52,ath:d.allTimeHigh,atl:d.allTimeLow,ma50:d.ma50,ma200:d.ma200,rsi:d.rsi,beta:d.beta,pt:d.priceTarget,short:d.shortFloat,ind:d.industry};n++}
+ mktAt=num(at)?at:Date.now();save();render();return n}
+async function scanSec(){const ciks=new Map(D.filter(r=>r.cik).map(r=>[r.cik,r]));const today=new Date().toISOString().slice(0,10);
+ let from=secThrough?new Date(new Date(secThrough).getTime()+864e5).toISOString().slice(0,10):SCORED_AT;
+ if(from>today){say('SEC scan is already current.');return 0}
+ let cont=null,calls=0,hits=0,last=null;
+ while(calls<12){say(`Scanning EDGAR daily index from ${from} (call ${calls+1})`);
+  const opt={forms:['10-Q','10-K','10-Q/A','10-K/A','NT 10-Q','NT 10-K','20-F'],join:'none',page_size:100,since:from,until:today};if(cont)opt.continuation=cont;
+  const res=await fc({objective:'Flag new periodic filings, amendments and late-filing notices for a forensic accounting watch list.',calls:[{provider:'sec-gov',capability:'filings/daily_index_changes',options:opt}]});calls++;
+  const p=payloadOf(res),recs=find(p,'records')||[],day=find(p,'date'),more=find(p,'has_more'),nd=find(p,'next_date'),nc=find(p,'next_cursor');
+  for(const x of recs){const r=ciks.get(parseInt(x.cik,10));if(!r)continue;const url=String(x.filing_index_url||x.source_url||'');if(!r.sec.some(y=>y.acc===x.accession)){r.sec.push({form:String(x.form||''),filed:String(x.filed||''),acc:String(x.accession||''),url});hits++}}
+  if(day)last=day;if(!more)break;if(nc){cont=nc;continue}cont=null;if(!nd||nd===from)break;from=nd}
+ secThrough=last||today;save();render();return hits}
+async function run(kind){['bAll','bMkt','bSec'].forEach(i=>$(i).disabled=true);const out=[];
+ try{if(kind!=='sec'){const n=await refreshMarket();out.push(`${n} prices updated`)}}catch(e){out.push(errText(e,'the price refresh'))}
+ try{if(kind!=='mkt'){const h=await scanSec();out.push(`SEC scan: ${h} filing${h===1?'':'s'} matched`)}}catch(e){out.push(errText(e,'the SEC scan'))}
+ say(out.join('. ')+'.');['bAll','bMkt','bSec'].forEach(i=>$(i).disabled=!mcp)}
+/* ---------- web mode: published snapshot from data.json, refreshed by the scheduled runs ---------- */
+async function loadLatest(){say('Loading the latest published data');
+ const r=await fetch(DATA_URL+(DATA_URL.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'});
+ if(!r.ok)throw new Error('the data file answered '+r.status);
+ const j=await r.json();if(!j||!Array.isArray(j.rows)||!j.rows.length)throw new Error('the data file is empty');
+ D=prep(j.rows).map(x=>({...x,m0:x.m0||(x.m?{...x.m}:null),sec:(j.sec&&j.sec[x.t])||[]}));
+ if(j.mktAt)mktAt=j.mktAt;if(j.scoredAt)SCORED_AT=j.scoredAt;secThrough=j.secThrough||null;open=null;render();
+ return j}
+async function webRefresh(){$('bAll').disabled=true;
+ try{const j=await loadLatest();say('')}
+ catch(e){say(`Could not load the latest data (${e.message||e}). Showing the copy built into this page.`)}
+ $('bAll').disabled=false}
+if(WEB){$('bAll').textContent='Load latest data';$('bMkt').hidden=true;$('bSec').hidden=true;
+ $('bAll').addEventListener('click',webRefresh);webRefresh()}
+else{
+$('bAll').addEventListener('click',()=>run('all'));$('bMkt').addEventListener('click',()=>run('mkt'));$('bSec').addEventListener('click',()=>run('sec'));
+(async()=>{try{mcp=await window.claude.use('mcp')}catch(e){mcp=null}
+ if(mcp){['bAll','bMkt','bSec'].forEach(i=>$(i).disabled=false);say('Ready. Prices take one Firecrawl call. The SEC scan takes one per filing day.')}
+ else say('Owner refresh needs the Firecrawl connector. Showing the published snapshot.')})()}
+/* tell a parent page (kauseros.com) how tall this page is, so its frame can fit it */
+/* tell a parent page (kauseros.com) how tall the content is, so its frame can fit it. Measure the content, not the frame. */
+function postH(){if(window.parent===window)return;const dw=$('drawer'),h=Math.max(Math.ceil(document.body.getBoundingClientRect().height),dw&&!dw.hidden&&dw.classList.contains('inline')?dw.offsetTop+dw.offsetHeight+24:0);parent.postMessage({type:'kauseros-pulse-height',h},'*')}
+if(window.parent!==window){new ResizeObserver(postH).observe(document.body);new ResizeObserver(postH).observe($('drawer'));addEventListener('load',postH)}
+}
+
+</script></body></html>
