@@ -1,11 +1,8 @@
 """Build release 2.2 from the 2.1.1 template. Every edit must match exactly once."""
 import json, os, re, sys
 # usage: python3 build/patch.py build/page.html OUT.html DATA.json [prod|staging]
-# The footer LinkedIn link comes from build/links.json (or LINKEDIN_URL in the environment). Empty: the link is left out.
 TPL, OUT, DATA = sys.argv[1], sys.argv[2], sys.argv[3]
 STAGING = (sys.argv[4] if len(sys.argv) > 4 else 'staging') == 'staging'
-_links = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'links.json')
-LINKEDIN = (os.environ.get('LINKEDIN_URL') or (json.load(open(_links)).get('linkedin', '') if os.path.exists(_links) else '')).strip()
 s = open(TPL).read()
 B = os.path.dirname(os.path.abspath(__file__)) + '/'
 
@@ -107,7 +104,7 @@ rep('<aside class="drawer" id="drawer" hidden role="dialog" aria-modal="true" ar
 rep('<button type="button" class="tbtn" id="dwLink">Copy link</button><button type="button" class="tbtn" id="dwX">Close</button></div></div>\n<div id="dwB"></div>\n</div></aside>',
     '<button type="button" class="tbtn" id="dwLink">Copy link</button><button type="button" class="tbtn" id="dwX">Back</button></div></div>\n<div id="dwB"></div>\n</div></section>')
 # ---------------- footer: drop the LinkedIn placeholder ----------------
-rep('<a id="lnLi" href="__LINKEDIN__">RoSoft Ventures on LinkedIn</a>', ('<a id="lnLi" href="' + LINKEDIN + '">RoSoft Ventures on LinkedIn</a>') if LINKEDIN.startswith('https://') else '')
+rep('<a id="lnLi" href="__LINKEDIN__">RoSoft Ventures on LinkedIn</a>', '')  # no LinkedIn link in the footer, by Mohsin's decision
 
 # ================= script =================
 rep("const DATA_URL=new URLSearchParams(location.search).get('data')||'data.json';",

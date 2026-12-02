@@ -10,7 +10,7 @@ Monthly, after the re-score writes a new data.json:
 
 layers.py rebuilds market, scores, financing and manifest, and appends the month to data/history.json.
 patch.py rebuilds index.html from the 2.1.1 template (build/page.html) plus v22.js, v22.css and the
-frag_*.html files. The footer LinkedIn link comes from build/links.json; empty leaves it out.
+frag_*.html files. The footer carries Substack and X links only.
 
 Staging copy for review: same commands with `data.json staging/data --release 2.2-staging --filings ../../data.json`
 and `build/page.html staging/index.html data.json staging`.
