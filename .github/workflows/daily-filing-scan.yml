@@ -1,0 +1,35 @@
+name: Daily SEC filing scan
+
+# Runs Tuesday to Saturday at 03:37 UTC, after EDGAR closes for the previous US business day.
+# Reads SEC EDGAR only. No keys or secrets. Updates data.json and commits it.
+on:
+  schedule:
+    - cron: "37 3 * * 2-6"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: filing-scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Scan EDGAR for new, amended and late filings
+        run: python3 scan_filings.py data.json
+      - name: Commit data.json if it changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data.json
+          if git diff --cached --quiet; then echo "No change"; exit 0; fi
+          git commit -m "Daily filing scan $(date -u +%F)"
+          git push
