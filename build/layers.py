@@ -36,7 +36,7 @@ def band(v):
     return None if v is None else "Elevated" if v >= 40 else "Monitor" if v >= 20 else "Lower"
 
 
-# last US weekday before the capture day carries the closes (US holidays not modelled)
+# last weekday before the capture day; US holidays are not modelled, so the page text does not name the date
 sess = cap.date() - dt.timedelta(days=1)
 while sess.weekday() >= 5:
     sess -= dt.timedelta(days=1)
@@ -146,7 +146,7 @@ manifest = {
     "layers": {
         "market": {"file": "market.json", "asOf": mkt_iso, "tz": "UTC", "cadence": "Monthly, captured at the accounting run",
                    "source": "StockAnalysis screener", "staleAfterDays": 5,
-                   "note": f"Captured prices, not live. The {cap:%H:%M} UTC capture on {cap.day} {cap:%b} carries closes from the US session of {sess.day} {sess:%b}.",
+                   "note": f"Captured prices, not live. The {cap:%H:%M} UTC capture on {cap.day} {cap:%b} carries closes from the previous US trading session.",
                    "licence": "Shown with StockAnalysis's permission"},
         "scores": {"file": "scores.json", "asOf": d["scoredAt"], "tz": "UTC", "cadence": "First business day of each month",
                    "source": "SEC EDGAR XBRL companyfacts", "staleAfterDays": 35, "model": MODEL},
