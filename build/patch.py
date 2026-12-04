@@ -31,7 +31,7 @@ rep('#clocks .stale,#clocks .stale b{color:#FFA028}\n</style>',
     '#clocks .stale,#clocks .stale b{color:#FFA028}\n' + open(B + 'v22.css').read() + '</style>')
 # ---------------- header: staging bar, display mode ----------------
 rep('</style></head><body>\n<header class="hdr">',
-    '</style></head><body>\n' + ('<div class="stagebar">STAGING · release 2.2 plus the model 3.0 proposal · not the published page · <a href="https://www.kauseros.com/market-research" target="_top">Published version</a></div>\n' if STAGING else '') + '<header class="hdr">')
+    '</style></head><body>\n' + ('<div class="stagebar">STAGING · release 2.2 plus the model 3.1 proposal · not the published page · <a href="https://www.kauseros.com/market-research" target="_top">Published version</a></div>\n' if STAGING else '') + '<header class="hdr">')
 rep('<div class="actions"><button class="btn" id="bAll" disabled>Refresh to today</button>',
     '<div class="actions"><div class="modebar" role="group" aria-label="Display"><button type="button" data-mode="guided" aria-pressed="true" title="Plain-English notes on every view">Guided</button><button type="button" data-mode="pro" aria-pressed="false" title="Denser tables, notes hidden">Professional</button></div><button class="btn" id="bAll" disabled>Refresh to today</button>')
 # ---------------- overview: four questions ----------------
