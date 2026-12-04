@@ -31,7 +31,7 @@ rep('#clocks .stale,#clocks .stale b{color:#FFA028}\n</style>',
     '#clocks .stale,#clocks .stale b{color:#FFA028}\n' + open(B + 'v22.css').read() + '</style>')
 # ---------------- header: staging bar, display mode ----------------
 rep('</style></head><body>\n<header class="hdr">',
-    '</style></head><body>\n' + ('<div class="stagebar">STAGING · release 2.2 for review · not the published page · <a href="https://www.kauseros.com/market-research" target="_top">Published version</a></div>\n' if STAGING else '') + '<header class="hdr">')
+    '</style></head><body>\n' + ('<div class="stagebar">STAGING · release 2.2 plus the model 3.0 proposal · not the published page · <a href="https://www.kauseros.com/market-research" target="_top">Published version</a></div>\n' if STAGING else '') + '<header class="hdr">')
 rep('<div class="actions"><button class="btn" id="bAll" disabled>Refresh to today</button>',
     '<div class="actions"><div class="modebar" role="group" aria-label="Display"><button type="button" data-mode="guided" aria-pressed="true" title="Plain-English notes on every view">Guided</button><button type="button" data-mode="pro" aria-pressed="false" title="Denser tables, notes hidden">Professional</button></div><button class="btn" id="bAll" disabled>Refresh to today</button>')
 # ---------------- overview: four questions ----------------
@@ -179,7 +179,7 @@ rep("(function(){const h=new URLSearchParams(location.hash.slice(1));setView(h.g
     "(function(){const h=new URLSearchParams(location.hash.slice(1));restoreState(h);table();setView(h.get('tab')||'overview',true);markPreset();if(h.get('co'))openCo(h.get('co'))})();")
 # insert the module before the first render
 rep("if(!WEB)document.querySelectorAll('.owner').forEach(e=>e.hidden=false);\nrender();",
-    open(B + 'v22.js').read().replace('__STAGING__', 'true' if STAGING else 'false') + "\nif(!WEB)document.querySelectorAll('.owner').forEach(e=>e.hidden=false);\nrender();")
+    open(B + 'v22.js').read().replace('__STAGING__', 'true' if STAGING else 'false') + ('\n' + open(B + 'v3.js').read() if STAGING and os.path.exists(B + 'v3.js') else '') + "\nif(!WEB)document.querySelectorAll('.owner').forEach(e=>e.hidden=false);\nrender();")
 # data placeholders
 d = json.load(open(DATA))
 s = s.replace('__DATA__', json.dumps(d['rows'], separators=(',', ':')).replace('</', '<\\/'))
