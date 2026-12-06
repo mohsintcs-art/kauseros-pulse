@@ -19,3 +19,13 @@ and `build/page.html staging/index.html data.json staging`.
 Fundamentals (data/fundamentals.json, data/co/) refresh on the 2nd of each month through
 .github/workflows/monthly-fundamentals.yml. The capital-flow network (data/network.json) is
 edited by hand from build/relationships.py.
+
+## Model 3.1 (live since 6 Dec 2026)
+
+- `data/scores3.json` is the live model layer. The private model repo writes it each month (`pipeline/run_model31.py`).
+- `layers.py` reads it: bands at 24 and 15, history points tagged model 3.1, and a `scores3` entry in the manifest.
+  `scores.json` keeps the retired model 2.1 for comparison and for company details.
+- `patch.py` applies `m31.py` after the release 2.2 edits whenever the mode's data folder holds `scores3.json`
+  (`data/` for prod, `staging/data/` for staging), and appends `v31.js`. Every edit in `m31.py` must match, or the build stops
+  and the monthly run keeps the previous page.
+- `layers.py --switch-model DATE` records a model change in the history layer. It was run once, for 2026-12-06.

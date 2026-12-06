@@ -14,13 +14,21 @@ import argparse, datetime as dt, json, os, statistics as st
 
 ap = argparse.ArgumentParser()
 ap.add_argument("src"); ap.add_argument("out")
-ap.add_argument("--release", default="2.2")
+ap.add_argument("--release", default="2.3")
+ap.add_argument("--switch-model", default=None, help="one-off: record the move to model 3.1 on this date in the history layer")
 ap.add_argument("--filings", default="../data.json", help="path to data.json relative to OUT")
 ap.add_argument("--financing-asof", default=None)
 a = ap.parse_args()
 SRC, OUT = a.src, a.out
 MODEL = "2.1"
 d = json.load(open(SRC))
+# model 3.1 is live when its layer sits in OUT; the band then comes from it, and scores.json carries the retired 2.1 for comparison
+S3P = f"{OUT}/scores3.json"
+S3 = json.load(open(S3P)) if os.path.exists(S3P) else None
+S3R = {r["t"]: r for r in S3["rows"]} if S3 else {}
+if S3:
+    MODEL = "3.1"
+LE, LM = (S3["meta"]["bands"]["elevated"], S3["meta"]["bands"]["monitor"]) if S3 else (40, 20)
 rows = d["rows"]
 W = [10, 6, 6, 6, 6, 6, 10, 6, 10, 8, 6, 10, 10]
 cap = dt.datetime.utcfromtimestamp(d["mktAt"] / 1000)
@@ -33,7 +41,19 @@ today = dt.datetime.utcnow().strftime("%Y-%m-%d")
 
 
 def band(v):
+    return None if v is None else "Elevated" if v >= LE else "Monitor" if v >= LM else "Lower"
+
+
+def band21(v):
     return None if v is None else "Elevated" if v >= 40 else "Monitor" if v >= 20 else "Lower"
+
+
+def live(r):
+    """The banding score of the live model for row r."""
+    if S3:
+        x = S3R.get(r["t"])
+        return x["sc"] if x else None
+    return r.get("acc")
 
 
 # last weekday before the capture day; US holidays are not modelled, so the page text does not name the date
@@ -44,7 +64,7 @@ while sess.weekday() >= 5:
 market = {"layer": "market", "asOf": mkt_iso, "asOfMs": d["mktAt"], "tz": "UTC", "session": sess.isoformat(),
           "source": "StockAnalysis screener, shown with StockAnalysis's permission",
           "rows": [{"t": r["t"], "m": r["m"], "m0": r.get("m0")} for r in rows]}
-scores = {"layer": "scores", "asOf": d["scoredAt"], "tz": "UTC", "model": MODEL, "source": "SEC EDGAR XBRL companyfacts",
+scores = {"layer": "scores", "asOf": d["scoredAt"], "tz": "UTC", "model": "2.1", "source": "SEC EDGAR XBRL companyfacts",
           "rows": [{k: r.get(k) for k in ("t", "n", "cik", "sl", "salp", "acc", "s", "v", "note", "per", "cur", "mh", "mp")}
                    for r in rows]}
 financing = {"layer": "financing", "asOf": fin_asof, "tz": "UTC",
@@ -58,10 +78,26 @@ if os.path.exists(hp):
     history = json.load(open(hp))
     by_t = {h["t"]: h for h in history["rows"]}
     last_d = max(p["d"] for h in history["rows"] for p in h["pts"])
-    if d["scoredAt"] > last_d:
+    if a.switch_model and S3 and a.switch_model > last_d:
+        changes = []
+        for r in rows:
+            acc = live(r)
+            pt = {"d": a.switch_model, "acc": acc, "basis": acc, "band": band(acc), "model": "3.1"}
+            h = by_t.get(r["t"])
+            if h is None:
+                history["rows"].append({"t": r["t"], "pts": [pt]}); continue
+            prev = h["pts"][-1]; h["pts"].append(pt)
+            if prev["band"] and pt["band"] and prev["band"] != pt["band"]:
+                changes.append({"t": r["t"], "from": prev["band"], "to": pt["band"], "fromV": round(prev["acc"], 1), "toV": round(acc, 1),
+                                "cause": "methodology", "why": "Model 3.1 replaced 2.1: 23 tests, missing data at the universe average, bands at 24 and 15",
+                                "d": a.switch_model})
+        history["bandChanges"] += changes
+        history["events"].append({"d": a.switch_model, "kind": "methodology", "what": f"Model 3.1 replaced 2.1. {len(changes)} band changes: " + ", ".join(f"{c['t']} {c['from']} to {c['to']}" for c in changes) + "."})
+        print("history: model switch recorded,", len(changes), "band changes")
+    elif d["scoredAt"] > last_d:
         changes, moved = [], 0
         for r in rows:
-            acc = r.get("acc")
+            acc = live(r)
             pt = {"d": d["scoredAt"], "acc": acc, "basis": acc, "band": band(acc), "model": MODEL}
             h = by_t.get(r["t"])
             if h is None:
@@ -88,8 +124,8 @@ else:
     hist_rows, band_changes = [], []
     for r in rows:
         acc, comp = r.get("acc"), r.get("comp")
-        b20 = band(comp if r.get("ov") is not None else acc)  # model 2.0 banded on the 70/30 composite where assessed
-        b21 = band(acc)
+        b20 = band21(comp if r.get("ov") is not None else acc)  # model 2.0 banded on the 70/30 composite where assessed
+        b21 = band21(acc)
         pts = [{"d": "2026-11-28", "acc": acc, "basis": comp if r.get("ov") is not None else acc, "band": b20, "model": "2.0"},
                {"d": "2026-12-01", "acc": acc, "basis": comp if r.get("ov") is not None else acc, "band": b20, "model": "2.0"},
                {"d": "2026-12-02", "acc": acc, "basis": acc, "band": b21, "model": "2.1"}]
@@ -113,7 +149,7 @@ else:
     print("history: seeded")
 
 # ---------------- provisional policy review (proposal only; model 2.1 rule stays in force) ----------------
-sc = [r for r in rows if r.get("acc") is not None]
+sc = [r for r in rows if live(r) is not None]
 def tr(r): return sum(1 for v in r["s"] if v is not None)
 def wc(r): return sum(W[i] for i, v in enumerate(r["s"]) if v is not None)
 heavy = [i for i, w in enumerate(W) if w == 10]  # T1, T7, T9, T12, T13
@@ -136,7 +172,7 @@ for r in rows:
     if m["h52"] / max(m["l52"], 1e-9) > 8:
         chk.append({"t": r["t"], "issue": f"52-week high is {m['h52'] / m['l52']:.0f}x the low; check for a listing or corporate action"})
 d200 = [(r["m"]["p"] / r["m"]["ma200"] - 1) * 100 for r in rows if r["m"].get("ma200")]
-el = [(r["m"]["p"] / r["m"]["ma200"] - 1) * 100 for r in sc if r["acc"] >= 40 and r["m"].get("ma200")]
+el = [(r["m"]["p"] / r["m"]["ma200"] - 1) * 100 for r in sc if live(r) >= LE and r["m"].get("ma200")]
 validation = {"d200": {"n": len(d200), "median": round(st.median(d200), 1), "elevatedMedian": round(st.median(el), 1) if el else None,
                        "above": sum(1 for v in d200 if v > 0), "checks": chk,
                        "convention": "Simple average of the last 200 daily closes, as published by StockAnalysis. Not recomputed here, because the page holds no daily price history."}}
@@ -149,7 +185,11 @@ manifest = {
                    "note": f"Captured prices, not live. The {cap:%H:%M} UTC capture on {cap.day} {cap:%b} carries closes from the previous US trading session.",
                    "licence": "Shown with StockAnalysis's permission"},
         "scores": {"file": "scores.json", "asOf": d["scoredAt"], "tz": "UTC", "cadence": "First business day of each month",
-                   "source": "SEC EDGAR XBRL companyfacts", "staleAfterDays": 35, "model": MODEL},
+                   "source": "SEC EDGAR XBRL companyfacts", "staleAfterDays": 35, "model": "2.1" if S3 else MODEL,
+                   **({"note": "Model 2.1, retired 6 Dec 2026. Kept for comparison and for company details."} if S3 else {})},
+        **({"scores3": {"file": "scores3.json", "asOf": S3["asOf"], "tz": "UTC", "cadence": "First business day of each month",
+                        "source": "SEC EDGAR XBRL companyfacts and submissions", "staleAfterDays": 35, "model": "3.1",
+                        "bands": {"elevated": LE, "monitor": LM}}} if S3 else {}),
         "filings": {"file": a.filings, "keys": ["sec", "secThrough", "secFailed"], "tz": "UTC",
                     "cadence": "Weekdays at 03:37 UTC", "source": "SEC EDGAR submissions API", "staleAfterDays": 4},
         "fundamentals": {"file": "fundamentals.json", "asOf": fund["asOf"], "tz": "UTC", "cadence": "Monthly, on the 2nd",

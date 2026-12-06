@@ -1,10 +1,13 @@
-"""Build release 2.2 from the 2.1.1 template. Every edit must match exactly once."""
+"""Build the page from the 2.1.1 template: release 2.2 edits, then model 3.1 (m31.py) when its layer exists. Every edit must match exactly once."""
 import json, os, re, sys
 # usage: python3 build/patch.py build/page.html OUT.html DATA.json [prod|staging]
 TPL, OUT, DATA = sys.argv[1], sys.argv[2], sys.argv[3]
 STAGING = (sys.argv[4] if len(sys.argv) > 4 else 'staging') == 'staging'
 s = open(TPL).read()
 B = os.path.dirname(os.path.abspath(__file__)) + '/'
+# model 3.1 is live once the mode's data folder holds its layer (repo data/ for prod, staging/data/ for staging)
+S3P = B + ('../staging/data/scores3.json' if STAGING else '../data/scores3.json')
+S3J = json.load(open(S3P)) if os.path.exists(S3P) else None
 
 
 def rep(a, b, n=1):
@@ -31,7 +34,7 @@ rep('#clocks .stale,#clocks .stale b{color:#FFA028}\n</style>',
     '#clocks .stale,#clocks .stale b{color:#FFA028}\n' + open(B + 'v22.css').read() + '</style>')
 # ---------------- header: staging bar, display mode ----------------
 rep('</style></head><body>\n<header class="hdr">',
-    '</style></head><body>\n' + ('<div class="stagebar">STAGING · release 2.2 plus the model 3.1 proposal · not the published page · <a href="https://www.kauseros.com/market-research" target="_top">Published version</a></div>\n' if STAGING else '') + '<header class="hdr">')
+    '</style></head><body>\n' + ('<div class="stagebar">STAGING · model 3.1 release · not the published page · <a href="https://www.kauseros.com/market-research" target="_top">Published version</a></div>\n' if STAGING else '') + '<header class="hdr">')
 rep('<div class="actions"><button class="btn" id="bAll" disabled>Refresh to today</button>',
     '<div class="actions"><div class="modebar" role="group" aria-label="Display"><button type="button" data-mode="guided" aria-pressed="true" title="Plain-English notes on every view">Guided</button><button type="button" data-mode="pro" aria-pressed="false" title="Denser tables, notes hidden">Professional</button></div><button class="btn" id="bAll" disabled>Refresh to today</button>')
 # ---------------- overview: four questions ----------------
@@ -179,7 +182,7 @@ rep("(function(){const h=new URLSearchParams(location.hash.slice(1));setView(h.g
     "(function(){const h=new URLSearchParams(location.hash.slice(1));restoreState(h);table();setView(h.get('tab')||'overview',true);markPreset();if(h.get('co'))openCo(h.get('co'))})();")
 # insert the module before the first render
 rep("if(!WEB)document.querySelectorAll('.owner').forEach(e=>e.hidden=false);\nrender();",
-    open(B + 'v22.js').read().replace('__STAGING__', 'true' if STAGING else 'false') + ('\n' + open(B + 'v3.js').read() if STAGING and os.path.exists(B + 'v3.js') else '') + "\nif(!WEB)document.querySelectorAll('.owner').forEach(e=>e.hidden=false);\nrender();")
+    open(B + 'v22.js').read().replace('__STAGING__', 'true' if STAGING else 'false') + ('\n' + open(B + 'v31.js').read() if S3J else '') + "\nif(!WEB)document.querySelectorAll('.owner').forEach(e=>e.hidden=false);\nrender();")
 # data placeholders
 d = json.load(open(DATA))
 s = s.replace('__DATA__', json.dumps(d['rows'], separators=(',', ':')).replace('</', '<\\/'))
@@ -190,6 +193,10 @@ for a, b in [("const tb=document.querySelector('.tabs');if(tb&&tb.getBoundingCli
              ("const tb=document.querySelector('.tabs');if(tb)tb.scrollIntoView({block:'start'});window.scrollTo&&window.scrollY>0&&tb&&tb.getBoundingClientRect().top>0&&window.scrollTo(0,0);", "toTabs(true);")]:
     assert s.count(a) == 1, a[:60]
     s = s.replace(a, b)
+if S3J:
+    import m31
+    s = m31.apply(s, S3J['rows'], S3J['meta'], STAGING, {r['t'] for r in d['rows']})
+    print('model 3.1 applied from', S3P)
 assert '__' not in re.sub(r'__proto__', '', s.split('<script>')[0]), 'placeholder left in HTML'
 open(OUT, 'w').write(s)
 print('wrote', OUT, len(s))
