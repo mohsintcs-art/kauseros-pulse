@@ -1434,6 +1434,8 @@ function ov22(){const all=D,pr=all.filter(r=>num(r.m?.ytd)),sc=all.filter(r=>r.c
  const tot=all.reduce((x,r)=>x+(r.m?.mcap||0),0),elv=el.reduce((x,r)=>x+(r.m?.mcap||0),0);
  const sl={};for(const r of sc)(sl[r.sl]=sl[r.sl]||[]).push(r);const conc=Object.entries(sl).map(([k,a])=>({k,n:a.length,e:a.filter(r=>r.comp>=LE).length,ytd:med(a.map(r=>r.m?.ytd))})).map(x=>({...x,sh:x.e/x.n})).sort((a,b)=>b.sh-a.sh||b.e-a.e);
  const pend=D.filter(r=>r.sec.some(x=>/^(10-Q|10-K|20-F)$/.test(x.form))),bc=HIST?HIST.bandChanges:[];
+ const lateF=r=>r.sec.find(x=>/^NT/.test(x.form))||r.sec.find(x=>/\/A$/.test(x.form)),late=D.filter(r=>lateF(r));
+ const lateTxt=late.map(r=>{const f=lateF(r);return `${r.t} filed ${/^NT/.test(f.form)?'a late-filing notice ('+f.form+')':'an amended '+f.form.replace('/A','')} on ${fmtDay(f.filed)}`}).join('; ');
  /* headline */
  $('ovKick').textContent=`Research headline · scores ${fmtDay(SCORED_AT)} · prices captured ${fmtUTC(mktAt)}`;
  $('title').textContent=`${el.length} of ${sc.length} scored companies show elevated accounting signals, and ${elPos.length?elPos.length+' of them':'none of them'} trade${elPos.length===1?'s':''} above the 200-day average`;
@@ -1441,7 +1443,7 @@ function ov22(){const all=D,pr=all.filter(r=>num(r.m?.ytd)),sc=all.filter(r=>r.c
  const top=el.slice().sort((a,b)=>(b.m?.mcap||0)-(a.m?.mcap||0)).slice(0,3).map(r=>r.t);
  const G=[['#q1','1 · Market',`AI-complex shares are ${mY<0?'down':'up'} a median ${Math.abs(mY).toFixed(0)}% this year. ${up200.length} of ${a200.length} trade above their 200-day average.`,`Captured ${fmtDay(new Date(mktAt).toISOString().slice(0,10))}. Market-value weighted: ${pct(wY)}.`],
   ['#q2','2 · Concerns',`${el.length} of ${sc.length} scored companies are elevated. The highest share is in ${conc[0]?conc[0].k:'–'} (${conc[0]?conc[0].e+' of '+conc[0].n:''}).`,`$${(elv/1000).toFixed(1)}tn of market value, ${(100*elv/tot).toFixed(0)}% of the screen.`],
-  ['#q3','3 · Changes',`${pend.length?pend.length+' new periodic '+(pend.length===1?'filing waits':'filings wait')+' for scoring: '+pend.map(r=>r.t).join(', ')+'.':'No new periodic filings since scoring.'} ${bc.length?'Model '+MODEL+' moved '+bc.length+' bands: '+bc.map(b=>b.t).join(', ')+'.':''}`,`Filing scan ${secThrough?'to '+fmtDay(secThrough):'not run'}. No accounting score moved on new data.`],
+  ['#q3','3 · Changes',`${late.length?lateTxt+'. ':''}${pend.length?pend.length+' new periodic '+(pend.length===1?'filing waits':'filings wait')+' for scoring: '+pend.map(r=>r.t).join(', ')+'.':'No new periodic filings since scoring.'} ${bc.length?'Model '+MODEL+' moved '+bc.length+' bands: '+bc.map(b=>b.t).join(', ')+'.':''}`,`Filing scan ${secThrough?'to '+fmtDay(secThrough):'not run'}. No accounting score moved on new data.`],
   ['#q4','4 · Where to look',`Start with the elevated names that matter most by size: ${top.join(', ')}.`,(n=>n===1?'Then the one sector group where 30% or more of companies are elevated.':`Then the ${n} sector groups where 30% or more of companies are elevated.`)(conc.filter(x=>x.sh>=.3).length)]];
  $('glance').innerHTML=G.map(([h,q,a,x])=>`<a href="${h}" target="_self" role="listitem" data-jumpq="${h.slice(1)}"><span class="gq">${esc(q)}</span><span class="ga">${esc(a)}</span><span class="gx">${esc(x)}</span></a>`).join('');
  /* Q1 */
