@@ -25,11 +25,21 @@ jobs:
           python-version: "3.12"
       - name: Scan EDGAR for new, amended and late filings
         run: python3 scan_filings.py data.json
+      - name: Stamp the scan time on the filings layer
+        run: |
+          python3 - <<'PY'
+          import datetime as dt, json
+          p = "data/manifest.json"
+          m = json.load(open(p))
+          m["layers"].setdefault("filings", {})["asOf"] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
+          json.dump(m, open(p, "w"), separators=(",", ":"))
+          PY
       - name: Commit data.json if it changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data.json
+          git add data.json data/manifest.json
           if git diff --cached --quiet; then echo "No change"; exit 0; fi
           git commit -m "Daily filing scan $(date -u +%F)"
-          git push
+          for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 5; done
+          exit 1

@@ -408,6 +408,76 @@ nav.tabs.pinned{box-shadow:0 6px 14px rgba(0,0,0,.55)}
 .tabs [role=tab][aria-selected=true]{color:#fff;font-weight:700;border-bottom-width:4px}
 .tabs .tsearch input,.tabs input{font-size:15px}
 @media (max-width:700px){.tabs [role=tab]{min-height:50px;padding:0 12px;font-size:16px}}
+/* ===== release 2.4: five tabs, folds, freshness pill, evidence strip, model scorecard ===== */
+.freshpill{display:inline-flex;align-items:center;gap:8px;margin:8px 0 0;min-height:32px;padding:4px 12px;border:1px solid var(--line);border-radius:16px;background:#0B0B0B;color:var(--ink);font:500 12.5px var(--mono);cursor:pointer}
+.freshpill .dot{width:8px;height:8px;border-radius:50%;background:#4AF6C3}
+.freshpill.stale .dot{background:#FFA028}
+.freshpill[aria-expanded=true]{border-color:var(--orange)}
+.clocks.v24fold{display:none!important}
+.clocks.v24fold.open{display:flex!important}
+details.v24f{border-top:1px solid var(--line);margin:0}
+details.v24f>summary{list-style:none;cursor:pointer;padding:16px 0;display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+details.v24f>summary::-webkit-details-marker{display:none}
+details.v24f>summary .q{font:600 18px "IBM Plex Sans",sans-serif;color:var(--ink)}
+details.v24f>summary .k{font:500 11.5px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--orange)}
+details.v24f>summary .p{flex-basis:100%;color:var(--mute);font-size:14px;max-width:80ch}
+details.v24f>summary::after{content:"Show";margin-left:auto;font:500 12px var(--mono);color:var(--mute);border:1px solid var(--line);padding:2px 8px;border-radius:2px}
+details.v24f[open]>summary::after{content:"Hide"}
+details.v24f>summary:hover .q{color:var(--orange)}
+.band.v24band{padding-top:6px;padding-bottom:6px}
+.v24tools{margin:6px 0 10px;border:1px solid var(--line);background:#0B0B0B;padding:0 12px}
+.v24tools>summary{list-style:none;cursor:pointer;min-height:40px;display:flex;align-items:center;gap:8px;font:600 13px var(--mono);color:var(--mute)}
+.v24tools>summary::-webkit-details-marker{display:none}
+.v24tools>summary::before{content:"+";color:var(--orange);font-weight:700}
+.v24tools[open]>summary::before{content:"−"}
+.v24tools[open]{padding-bottom:12px}
+.v24quick{min-height:44px;padding:6px 10px;background:#0B0B0B;border:1px solid var(--line);color:var(--ink);font:14px "IBM Plex Sans",sans-serif;border-radius:2px}
+#presets.v24hide{display:none!important}
+.v24lead{font-size:14px;color:var(--mute);margin:4px 0 10px;max-width:80ch}
+.v24sub{font:500 11.5px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--orange);margin:26px 0 4px;border-top:2px solid var(--orange);padding-top:10px;display:inline-block}
+/* evidence strip */
+.evid{margin:14px 0 4px;padding:12px 14px;border:1px solid var(--line);border-left:3px solid var(--orange);background:#0B0B0B;font-size:14px;line-height:1.5}
+.evid h4{margin:0 0 6px;font:600 11.5px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--orange)}
+.evid .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px 18px}
+.evid .row div b{display:block;font:600 16px var(--mono);color:#fff}
+.evid .row div span{color:var(--mute);font-size:12.5px}
+.evid .range{position:relative;height:10px;background:#1A1A1A;margin:8px 0 2px;border-radius:2px}
+.evid .range i{position:absolute;top:0;bottom:0;background:#5A5A5A;border-radius:2px}
+.evid .range s{position:absolute;top:-3px;width:2px;height:16px;background:#fff}
+.evid .range u{position:absolute;top:-2px;width:1px;height:14px;background:#FF433D;text-decoration:none}
+.evid .range u.m{background:#FFA028}
+.evid p{margin:8px 0 0;color:var(--mute);font-size:13px}
+.evid .flip{color:#FFA028}
+/* model tab */
+.v24m{margin:0 0 8px}
+.v24m .lead2{font-size:16px;line-height:1.55;max-width:75ch;margin:8px 0 14px}
+.v24m .lead2 b{color:#fff;font-family:var(--mono)}
+.v24m table{width:100%;border-collapse:collapse;font-size:13.5px}
+.v24m th,.v24m td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.v24m th:first-child,.v24m td:first-child{text-align:left;white-space:normal}
+.v24m th{color:var(--mute);font:500 12px var(--mono);text-transform:uppercase;letter-spacing:.04em;position:static}
+.v24m tr.live td{background:#141007}
+.v24m tr.live td:first-child{box-shadow:inset 3px 0 0 var(--orange)}
+.v24m .barc{display:inline-block;height:8px;background:var(--orange);vertical-align:middle;margin-left:8px;border-radius:1px}
+.v24m .role{font:500 11px var(--mono);text-transform:uppercase;color:var(--mute);margin-left:6px}
+.v24m td[style*="white-space:normal"]{text-align:left}
+.v24m .note{color:var(--mute);font-size:13px;max-width:80ch}
+.v24m .kgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:0;border-top:2px solid var(--orange);background:var(--panel);margin:12px 0}
+.v24m .kgrid div{padding:12px 14px;border-right:1px solid var(--line)}
+.v24m .kgrid div:last-child{border-right:0}
+.v24m .kgrid b{display:block;font:600 22px var(--mono);color:#fff}
+.v24m .kgrid span{color:var(--mute);font-size:12.5px}
+.v24m .sev{font:600 11px var(--mono);text-transform:uppercase}
+.v24m .sev.c{color:#FF433D}.v24m .sev.h{color:#FFA028}.v24m .sev.m{color:var(--mute)}
+details#mfull{margin-top:20px}
+/* tabs: five fit on a phone */
+@media(max-width:600px){
+  .tabs .wrap{flex-wrap:wrap;overflow-x:visible;gap:0}
+  .tabs [role=tab]{flex:1 1 0;min-width:0;padding:0 2px;font-size:13px}
+  .tabs .tsearch{order:2;flex-basis:100%;padding:0 0 8px}
+  .tabs .tsearch input{width:100%}
+  details.v24f>summary .q{font-size:16px}
+}
 .v3sec .ttab td:first-child,.v3sec .ttab th:first-child{white-space:normal;min-width:0}.v3sec .ttab td:last-child{white-space:nowrap}
 </style></head><body>
 <div class="stagebar">STAGING · model 3.1 release · not the published page · <a href="https://www.kauseros.com/market-research" target="_top">Published version</a></div>
@@ -1725,6 +1795,142 @@ function v3Wire(){
  table();refreshCo()}
 v3Wire();
 (async()=>{for(let i=0;i<120&&!S31M;i++)await new Promise(r=>setTimeout(r,250));if(S31M){v3Gov();table();refreshCo()}})();
+
+/* ===== release 2.4 =====
+   Five tabs (Sectors joins Signals, Filings joins Financing), results before controls,
+   folded detail, one freshness pill, an evidence strip on each company page and a Model tab
+   with the corrected back-test, challengers, track record and review register.
+   Display only: no score, band line or test changes. */
+const V24={"asOf":"2026-12-07","source":"Private model repo, branch cto-remediation, commit 7259568","status":"Model 3.1 is frozen as the live research release until the corrected model has an independent review.","sample":{"company_years":678,"events":73,"base":0.1077,"years":"1 Dec 2017 to 1 Dec 2024","window_months":24,"old":{"company_years":691,"events":86,"base":0.1245}},"models":[{"id":"v2","name":"2.1, retired","role":"retired","auc":0.624,"ap":0.173,"top10":0.194,"early":0.611,"late":0.664,"elev_n":52,"elev_prec":0.212,"elev_rec":0.151,"mon_n":184,"mon_prec":0.168,"mon_rec":0.425,"auc_old":0.619},{"id":"v30","name":"3.0, first proposal","role":"challenger","auc":0.691,"ap":0.254,"top10":0.239,"early":0.67,"late":0.727,"elev_n":16,"elev_prec":0.375,"elev_rec":0.082,"mon_n":126,"mon_prec":0.238,"mon_rec":0.411,"auc_old":0.674},{"id":"v31","name":"3.1, live","role":"live","auc":0.708,"ap":0.208,"top10":0.254,"early":0.69,"late":0.744,"elev_n":54,"elev_prec":0.222,"elev_rec":0.164,"mon_n":198,"mon_prec":0.192,"mon_rec":0.521,"auc_old":0.694},{"id":"v31p","name":"3.1, caps set point in time","role":"check","auc":0.707,"ap":0.208,"top10":0.254,"early":0.689,"late":0.744,"elev_n":54,"elev_prec":0.222,"elev_rec":0.164,"mon_n":197,"mon_prec":0.193,"mon_rec":0.521,"auc_old":0.694},{"id":"v31s","name":"3.1.1 shadow, all correctness fixes","role":"shadow","auc":0.69,"ap":0.191,"top10":0.239,"early":0.678,"late":0.718,"elev_n":55,"elev_prec":0.164,"elev_rec":0.123,"mon_n":197,"mon_prec":0.183,"mon_rec":0.493,"auc_old":0.67},{"id":"v32a","name":"3.2A challenger","role":"challenger","auc":0.71,"ap":0.211,"top10":0.239,"early":0.692,"late":0.746,"elev_n":57,"elev_prec":0.246,"elev_rec":0.192,"mon_n":203,"mon_prec":0.197,"mon_rec":0.548,"auc_old":0.696},{"id":"v32as","name":"3.2A with all fixes","role":"shadow","auc":0.692,"ap":0.194,"top10":0.209,"early":0.68,"late":0.721,"elev_n":56,"elev_prec":0.196,"elev_rec":0.151,"mon_n":201,"mon_prec":0.184,"mon_rec":0.507,"auc_old":0.672}],"bytype":[{"type":"Restatement, 8-K Item 4.02","events":13,"v2":0.804,"v30":0.785,"v31":0.799,"v31s":0.762,"v32a":0.797},{"type":"Prior-year net income revised","events":31,"v2":0.692,"v30":0.7,"v31":0.746,"v31s":0.735,"v32a":0.75},{"type":"Impairment over 5% of assets","events":45,"v2":0.582,"v30":0.685,"v31":0.686,"v31s":0.663,"v32a":0.687}],"ci":{"v31p_auc":[-0.005,0.001],"v31s_auc":[-0.032,-0.005],"v31s_ap":[-0.035,-0.005],"v32a_auc":[-0.0,0.004],"v30_ap":[0.0,0.095]},"forecast":{"n":642,"naive_mae":0.0909,"earn_mae":0.0863,"sloan_mae":0.0846,"naive_rmse":0.2444,"earn_rmse":0.2174,"sloan_rmse":0.2247},"governance":[{"id":"CTO-01","finding":"Beneish caps estimated on the pooled panel","severity":"Critical","status":"Fixed in research: caps set from data known at each date","effect":"AUC 0.708 to 0.707, immaterial"},{"id":"CTO-02","finding":"Revision materiality differed from its definition","severity":"Critical","status":"Fixed: largest of 5% of net income, 1% of revenue, $1m","effect":"13 fewer revision events"},{"id":"CTO-03","finding":"Impairments dated by period end","severity":"Critical","status":"Fixed: dated by first filing inside the window","effect":"2 events added, 4 removed"},{"id":"CTO-04","finding":"Missing history read as no event","severity":"Critical","status":"Fixed: unknown state, excluded","effect":"13 company-years excluded"},{"id":"CTO-05","finding":"Coverage exported from the wrong variant","severity":"High","status":"Fixed in research on the live variant","effect":"High 209, Medium 398, Low 84"},{"id":"CTO-06","finding":"Missing receivables treated as zero in Jones","severity":"High","status":"Shadow fix, off in the live model","effect":"AUC -0.006"},{"id":"CTO-07","finding":"Fiscal-year values inside trailing measures","severity":"High","status":"Shadow fix, off in the live model","effect":"AUC -0.010"},{"id":"CTO-08","finding":"Cash flow waterfall only for positive FCF","severity":"High","status":"Shadow fix, display only","effect":"No effect on ranking"},{"id":"CTO-09","finding":"Incomplete economic exposure read as low","severity":"High","status":"Shown on this page: evidence strip on each company","effect":"Bounds and state per company"},{"id":"CTO-10","finding":"Flat 21% tax on non-core items","severity":"Medium","status":"Shadow fix: company rate, capped at 35%","effect":"No effect on ranking"},{"id":"CTO-11","finding":"Depreciation sensitivity on gross PP&E","severity":"High","status":"Shadow fix: land and construction excluded","effect":"No effect on ranking"},{"id":"CTO-12","finding":"Outcome statistics left out the live variant","severity":"High","status":"Fixed: every model reported by outcome type","effect":"See accuracy by outcome"}],"track":{"start":"2026-12-01","horizon_months":24,"note":"Bands logged each month from the 1 December 2026 scores. Early warnings come from the daily filing scan: late-filing notices and amended periodic reports. Labelled outcomes need the 24-month window to pass."}};
+(function v24layout(){
+  const q=(s,r)=>(r||document).querySelector(s),qa=(s,r)=>[...(r||document).querySelectorAll(s)];
+  const el=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!=null)e.innerHTML=html;return e};
+  // ---- tabs: 7 to 5 ----
+  const tab=v=>q(`#tabs [data-view="${v}"]`);
+  ['sectors','filings'].forEach(v=>{const b=tab(v);if(b){b.hidden=true;b.tabIndex=-1}});
+  if(tab('quality'))tab('quality').textContent='Signals';
+  if(tab('method'))tab('method').textContent='Model';
+  const qual=q('#v-quality'),sec=q('#v-sectors'),fin=q('#v-financing'),fil=q('#v-filings'),meth=q('#v-method');
+  // Signals = earnings quality, then sectors, then the reference tables folded
+  if(qual&&sec){const first=qual.firstElementChild;const sub=el('div','band v24band','<div class="wrap"><span class="v24sub" id="sigSectors">Sectors and the supply chain</span></div>');
+    first.after(sub);let at=sub;[...sec.children].forEach(c=>{at.after(c);at=c})}
+  // Financing = capital flows, circular financing, the fund, then the filing scan
+  if(fin&&fil){const sub=el('div','band v24band','<div class="wrap"><span class="v24sub" id="finFilings">Latest filings and changes</span></div>');fin.append(sub);[...fil.children].forEach(c=>fin.append(c))}
+  const _sv=setView;
+  setView=function(v,keep){let jump=null;if(v==='sectors'){v='quality';jump='sigSectors'}if(v==='filings'){v='financing';jump='finFilings'}
+    _sv(v,keep);if(jump)setTimeout(()=>{const j=document.getElementById(jump);if(j)j.scrollIntoView({block:'start'})},60)};
+  window.setView=setView;
+  // ---- fold helper: wrap a band's content after its heading into details ----
+  function fold(band,{open=false,preview=true,label}={}){if(!band||band.dataset.v24)return;band.dataset.v24='1';
+    const wrap=band.querySelector('.wrap')||band;const h=wrap.querySelector('h2,h3');const k=wrap.querySelector('.kicker,.qnum');
+    const d=el('details','v24f');d.open=open;const s=el('summary');
+    const lead=preview?[...wrap.children].find(c=>c.tagName==='P'&&!c.classList.contains('kicker')&&c.textContent.trim().length>40):null;
+    s.innerHTML=(k?`<span class="k">${esc(k.textContent.trim())}</span>`:'')+`<span class="q">${esc(label||(h?h.textContent.trim():'More'))}</span>`+(lead?`<span class="p">${esc(lead.textContent.trim())}</span>`:'');
+    d.append(s);[...wrap.children].forEach(c=>{if(c!==k&&c!==h&&c!==lead)d.append(c)});if(k)k.remove();if(h)h.remove();if(lead)lead.remove();
+    wrap.append(d);d.addEventListener('toggle',()=>{if(d.open)setTimeout(()=>dispatchEvent(new Event('resize')),30)});return d}
+  // ---- overview: headline, where to look, what changed; market and concerns folded ----
+  const ov=q('#v-overview');
+  if(ov){const q1=q('#q1'),q2=q('#q2'),q3=q('#q3'),q4=q('#q4');const head=ov.firstElementChild;
+    if(q4&&head)head.after(q4);if(q3&&q4)q4.after(q3);
+    fold(q3);fold(q1);fold(q2);qa('.band.guide',ov).forEach(b=>fold(b,{preview:false}));
+    const br=q('#brief');if(br){const w=br.parentElement;const h4=[...w.querySelectorAll('h4')].find(x=>/Daily brief/.test(x.textContent));
+      const part=[h4,h4&&h4.nextElementSibling&&h4.nextElementSibling.tagName==='P'?h4.nextElementSibling:null,br,q('#wlBox',w)].filter(Boolean);
+      const d=el('details','v24tools');d.innerHTML='<summary>Daily brief and your watchlist</summary>';part[0].before(d);part.forEach(c=>d.append(c))}}
+  // Signals: fold the reference table and the long M-score table
+  if(qual){qa('.band',qual).forEach(b=>{const h=b.querySelector('h3.sech,h2');if(h&&/23 tests in plain English/.test(h.textContent))fold(b)});
+    const en=q('#enron');if(en){const t=en.querySelector('table.mtr');if(t){const sc=t.closest('.scroll')||t;const d=el('details','v24tools');d.innerHTML='<summary>Every company\'s M-score, year by year</summary>';sc.before(d);d.append(sc)}}}
+  // Financing: the full relationship table folds; loops and the network stay open
+  if(fin){qa('h3.sech',fin).filter(h=>/^Every relationship/.test(h.textContent.trim())).forEach(h=>{const p=h.nextElementSibling&&h.nextElementSibling.tagName==='P'?h.nextElementSibling:null;
+    const sc=(p||h).nextElementSibling;const d=el('details','v24tools');d.innerHTML='<summary>Every relationship, largest first</summary>';h.before(d);[h,p,sc].filter(Boolean).forEach(c=>d.append(c))})}
+  // ---- screener: results first, presets as one menu, tools in a drawer ----
+  const scr=q('#v-screener .wrap');
+  if(scr){const pre=q('#presets'),filters=q('.filters',scr),rc=q('#rcTop'),tray=q('#cmpTray'),out=q('#cmpOut'),tbl=q('.scroll',scr),scope=q('#scope');
+    const lead=q('p.lead',scr);if(lead){lead.textContent='Tap a company to open its page. Tick up to four to compare.';}
+    if(pre&&filters){const sel=el('select','v24quick');sel.setAttribute('aria-label','Quick view');
+      const btns=qa('button',pre);btns.forEach((b,i)=>sel.append(new Option(b.textContent.trim(),String(i))));
+      sel.addEventListener('change',()=>{const b=btns[+sel.value];if(b)b.click()});
+      const sync=()=>{const i=btns.findIndex(b=>b.classList.contains('on')||b.getAttribute('aria-pressed')==='true');sel.value=String(Math.max(0,i))};
+      new MutationObserver(sync).observe(pre,{subtree:true,attributes:true,attributeFilter:['class','aria-pressed']});sync();
+      filters.prepend(sel);pre.classList.add('v24hide')}
+    const tools=el('details','v24tools');tools.innerHTML='<summary>More filters, columns, saved views and export</summary>';
+    ['#moreF','.tools','#saved','.colguide'].forEach(s=>{const x=q(s,scr);if(x)tools.append(x)});
+    const moreF=q('#moreF',tools);if(moreF)moreF.open=true;
+    if(filters)filters.after(tools);
+    if(scope&&tools)tools.after(scope)}
+  // ---- header: one freshness pill ----
+  const clocks=q('#clocks');
+  if(clocks){clocks.classList.add('v24fold');const pill=el('button','freshpill');pill.type='button';pill.setAttribute('aria-controls','clocks');pill.setAttribute('aria-expanded','false');
+    clocks.before(pill);
+    const upd=()=>{const n=qa('.lay.stale',clocks).length;pill.classList.toggle('stale',n>0);
+      pill.innerHTML=`<i class="dot"></i>${n?`${n} data layer${n>1?'s':''} out of date`:'Data current'} · details`};
+    pill.addEventListener('click',()=>{const o=!clocks.classList.contains('open');clocks.classList.toggle('open',o);pill.setAttribute('aria-expanded',String(o))});
+    new MutationObserver(upd).observe(clocks,{subtree:true,childList:true,attributes:true,characterData:true});upd()}
+  // ---- Model tab ----
+  if(meth){const w=q('.wrap',meth);const k=q('.kicker',w),h=q('h2',w);if(k)k.textContent='Model';if(h)h.textContent='How good is the score, and what is being checked';
+    const full=el('details','v24f');full.id='mfull';full.innerHTML='<summary><span class="k">Reference</span><span class="q">Full methodology</span><span class="p">Quick guide, analyst method, formulas, data dictionary, glossary, governance and sources.</span></summary>';
+    [...w.children].forEach(c=>{if(c!==k&&c!==h)full.append(c)});
+    w.append(el('div','v24m','<div id="v24score"></div><div id="v24type"></div><div id="v24chal"></div><div id="v24track"></div><div id="v24gov"></div>'),full)}
+})();
+
+function v24pc(x,d=1){return x==null?'–':(x*100).toFixed(d)+'%'}
+function v24band(v){return v==null?null:v>=LE?'Elevated':v>=LM?'Monitor':'Lower'}
+function v24evidence(t){if(typeof S31==='undefined'||!S31||!S31M||!S31[t])return null;const x=S31[t],T=S31M.tests;if(!x.s)return null;
+  const WT=T.reduce((a,b)=>a+b.w,0);let obs=0,miss=0,run=0;T.forEach((k,i)=>{const s=x.s[i];if(s==null)miss+=k.w;else{obs+=k.w*s;run++}});
+  const lo=100*obs/(2*WT),hi=lo+100*miss/WT;const E=S31M.egroups||[];const eg=x.eg||{};const have=E.filter(g=>eg[g.id]!=null);
+  const EW=E.reduce((a,b)=>a+b.w,0),ew=have.reduce((a,b)=>a+b.w,0),ep=have.reduce((a,g)=>a+g.w*eg[g.id],0);
+  return{sc:x.sc,run,n:T.length,cov:x.cov,conf:x.conf,lo,hi,blo:v24band(lo),bhi:v24band(hi),
+    eco:x.eco,state:E.length?(ew===EW?'complete':ew?'partial':'none'):null,ehave:have.length,en:E.length,elo:EW?100*ep/(2*EW):null,ehi:EW?100*(ep+2*(EW-ew))/(2*EW):null}}
+function v24strip(){const d=document.getElementById('drawer');if(!d||d.hidden||!CUR)return;const old=d.querySelector('.evid');if(old)old.remove();
+  const e=v24evidence(CUR);if(!e)return;const hd=d.querySelector('.dwhead');if(!hd)return;
+  const pos=v=>Math.max(0,Math.min(100,v/60*100));const flip=e.blo!==e.bhi;
+  const st={complete:'complete, every group has data',partial:`partial, ${e.ehave} of ${e.en} groups have data`,none:'not assessed, no group has data'}[e.state]||'not available';
+  const box=document.createElement('div');box.className='evid';
+  box.innerHTML=`<h4>Evidence behind this score</h4><div class="row">
+<div><b>${e.run} of ${e.n} tests</b><span>${Math.round(e.cov*100)}% of test weight ran · ${esc(e.conf)} confidence</span></div>
+<div><b>${e.lo.toFixed(1)} to ${e.hi.toFixed(1)}</b><span>Score if every missing test passed, or failed. Scored ${e.sc.toFixed(1)}</span></div>
+<div><b class="${flip?'flip':''}">${flip?esc(e.blo)+' to '+esc(e.bhi):esc(e.blo)+' either way'}</b><span>${flip?'The missing tests could move the band':'The missing tests cannot move the band'}</span></div>
+<div><b>${e.state==='complete'?'Complete':e.state==='partial'?'Partial':'Not assessed'}</b><span>Economic exposure: ${st}</span></div></div>
+<div class="range" role="img" aria-label="Score range ${e.lo.toFixed(1)} to ${e.hi.toFixed(1)} against band lines ${LM} and ${LE}"><i style="left:${pos(e.lo)}%;width:${Math.max(.6,pos(e.hi)-pos(e.lo))}%"></i><u class="m" style="left:${pos(LM)}%"></u><u style="left:${pos(LE)}%"></u><s style="left:${pos(e.sc)}%"></s></div>
+<p>The band uses the score, which fills each missing test with the universe average. The range shows how far missing evidence could move it. ${e.state!=='complete'?'Incomplete economic exposure is not the same as low exposure.':''}</p>`;
+  hd.after(box)}
+const _v24open=openCo;openCo=function(t){const r=_v24open.apply(this,arguments);try{v24strip();const nm={quality:'Signals',method:'Model',sectors:'Signals',filings:'Financing'};document.querySelectorAll('#drawer button').forEach(b=>{const m=b.textContent.match(/^Back to (Earnings quality|Methodology|Sectors|Filings)$/);if(m)b.textContent='Back to '+({'Earnings quality':'Signals',Methodology:'Model',Sectors:'Signals',Filings:'Financing'})[m[1]]})}catch(err){}return r};window.openCo=openCo;
+(function(){const d=document.getElementById('drawer');if(!d)return;let busy=false;
+  new MutationObserver(()=>{if(busy||d.hidden||!CUR||d.querySelector('.evid'))return;busy=true;try{v24strip()}catch(err){}busy=false}).observe(d,{childList:true,subtree:true})})();
+
+function v24model(){if(!document.getElementById('v24score'))return;const V=V24,S=V.sample,M=V.models,live=M.find(m=>m.id==='v31'),base=S.base;
+  const lift=live.elev_prec/base;const mx=Math.max(...M.map(m=>m.auc));
+  const row=m=>`<tr class="${m.role==='live'?'live':''}"><td>${esc(m.name)}</td><td>${m.auc.toFixed(3)}<span class="barc" style="width:${Math.round((m.auc-.5)/(mx-.5)*70)}px"></span></td><td>${v24pc(m.ap)}</td><td>${v24pc(m.top10)}</td><td>${v24pc(m.elev_prec)}</td><td>${m.auc_old==null?'–':m.auc_old.toFixed(3)}</td></tr>`;
+  const order=['v31','v30','v32a','v31s','v2'];
+  document.getElementById('v24score').innerHTML=`<span class="v24sub">Model scorecard · corrected labels</span>
+<p class="lead2">Tested on <b>${S.company_years}</b> company-years from ${esc(S.years)}, the live model ranks a company that later restated, revised or wrote down above one that did not <b>${v24pc(live.auc)}</b> of the time. Elevated companies had such an event within ${S.window_months} months <b>${v24pc(live.elev_prec)}</b> of the time, <b>${lift.toFixed(1)} times</b> the ${v24pc(base)} base rate.</p>
+<div class="kgrid"><div><b>${live.auc.toFixed(3)}</b><span>AUC, live model 3.1. 0.5 is a coin toss</span></div><div><b>${v24pc(live.elev_prec)}</b><span>Elevated band with a later event</span></div><div><b>${v24pc(live.mon_rec)}</b><span>Of all events, share flagged Monitor or above</span></div><div><b>${S.events}</b><span>Events in the test, ${v24pc(base)} of company-years</span></div></div>
+<div class="scroll"><table><thead><tr><th>Model</th><th>AUC</th><th>Precision across the list</th><th>Hit rate, top 10%</th><th>Elevated with an event</th><th>AUC, old labels</th></tr></thead><tbody>${order.map(id=>row(M.find(m=>m.id===id))).join('')}</tbody></table></div>
+<p class="note">3.0 ranks the very top of the list better: its average precision is ${v24pc(M.find(m=>m.id==='v30').ap)} against ${v24pc(live.ap)}. The labels were corrected after an outside review: revisions are judged against their stated materiality, impairments are dated by when they were filed, and missing history counts as unknown, not as no event. ${esc(V.status)}</p>`;
+  const T=V.bytype;document.getElementById('v24type').innerHTML=`<span class="v24sub">Accuracy by outcome</span>
+<p class="lead2">The score is strongest on restatements and weakest on impairments, which are more an economic event than a reporting one.</p>
+<div class="scroll"><table><thead><tr><th>Outcome within 24 months</th><th>Events</th><th>Live 3.1</th><th>3.0</th><th>2.1, retired</th></tr></thead><tbody>${T.map(t=>`<tr><td>${esc(t.type)}</td><td>${t.events}</td><td><b>${t.v31.toFixed(3)}</b></td><td>${t.v30.toFixed(3)}</td><td>${t.v2.toFixed(3)}</td></tr>`).join('')}</tbody></table></div>`;
+  const s=M.find(m=>m.id==='v31s'),a=M.find(m=>m.id==='v32a'),c=V.ci;
+  document.getElementById('v24chal').innerHTML=`<span class="v24sub">Challengers</span>
+<p class="lead2">Two challengers are scored each month beside the live model and are not published per company.</p>
+<div class="scroll"><table><thead><tr><th>Challenger</th><th>AUC</th><th>Against live, 90% range</th><th>Reading</th></tr></thead><tbody>
+<tr><td>${esc(s.name)}</td><td>${s.auc.toFixed(3)}</td><td>${c.v31s_auc[0].toFixed(3)} to ${c.v31s_auc[1].toFixed(3)}</td><td style="white-space:normal">Correct but costs accuracy, mostly from separating annual and trailing figures</td></tr>
+<tr><td>${esc(a.name)}</td><td>${a.auc.toFixed(3)}</td><td>${c.v32a_auc[0].toFixed(3)} to +${c.v32a_auc[1].toFixed(3)}</td><td style="white-space:normal">Gain within noise</td></tr></tbody></table></div>
+<p class="note">Earnings forecast check on ${V.forecast.n} company-years: average miss on next year's return on assets ${v24pc(V.forecast.sloan_mae,2)} for the accrual-aware forecast, ${v24pc(V.forecast.earn_mae,2)} for earnings alone and ${v24pc(V.forecast.naive_mae,2)} for "same as last year".</p>`;
+  v24track();
+  document.getElementById('v24gov').innerHTML=`<span class="v24sub">Review register</span>
+<p class="lead2">An outside CTO review raised 12 findings. Every one is fixed in research or shown on this page. The live scores stay frozen until the corrected model has an independent review. The score ranks reporting risk. It is not a rule for excluding stocks.</p>
+<div class="scroll"><table><thead><tr><th>Finding</th><th>Severity</th><th>Status</th><th>Effect</th></tr></thead><tbody>${V.governance.map(g=>`<tr><td style="white-space:normal"><span class="role">${g.id}</span> ${esc(g.finding)}</td><td><span class="sev ${g.severity[0].toLowerCase()}">${g.severity}</span></td><td style="white-space:normal">${esc(g.status)}</td><td style="white-space:normal">${esc(g.effect)}</td></tr>`).join('')}</tbody></table></div>
+<p class="note">Source: ${esc(V.source)}, ${esc(fmtDay(V.asOf))}.</p>`}
+function v24track(){const box=document.getElementById('v24track');if(!box||typeof S31==='undefined'||!S31)return;const T=V24.track,start=T.start;
+  const bands=['Elevated','Monitor','Lower'];const st={};bands.forEach(b=>st[b]={n:0,w:0,names:[]});
+  D.forEach(r=>{const x=S31[r.t];if(!x||!x.b||!st[x.b])return;st[x.b].n++;const hit=(r.sec||[]).some(f=>f.filed>start&&(/^NT/.test(f.form)||/\/A$/.test(f.form)));if(hit){st[x.b].w++;st[x.b].names.push(r.t)}});
+  const tot=bands.reduce((a,b)=>a+st[b].w,0);
+  box.innerHTML=`<span class="v24sub">Track record · out of sample from ${esc(fmtDay(start))}</span>
+<p class="lead2">Bands are logged each month and checked against what happens next. Since ${esc(fmtDay(start))} the daily filing scan has found <b>${tot}</b> early warning${tot===1?'':'s'}: late-filing notices or amended reports.</p>
+<div class="scroll"><table><thead><tr><th>Band on ${esc(fmtDay(start))}</th><th>Companies</th><th>With an early warning</th><th>Rate</th><th>Which</th></tr></thead><tbody>${bands.map(b=>`<tr><td>${b}</td><td>${st[b].n}</td><td>${st[b].w}</td><td>${st[b].n?v24pc(st[b].w/st[b].n):'–'}</td><td style="white-space:normal">${st[b].names.map(esc).join(', ')||'–'}</td></tr>`).join('')}</tbody></table></div>
+<p class="note">${esc(T.note)} Read nothing into the first months: a fair test needs the full ${T.horizon_months}-month window.</p>`}
+function v24trim(){document.querySelectorAll('.glance a *').forEach(e=>{if(e.children.length)return;const m=e.textContent.match(/^(.*?:\s*)((?:[A-Z][A-Z.]*,\s*){8,}[A-Z][A-Z.]*)\.?$/);if(!m)return;const L=m[2].split(/,\s*/);e.textContent=m[1]+L.slice(0,6).join(', ')+' and '+(L.length-6)+' more.'})}
+const _v24render=render;render=function(){const r=_v24render.apply(this,arguments);try{v24trim();v24model();const g=document.getElementById('m-v3');if(g&&!g.querySelector('.v24old')){const p=document.createElement('p');p.className='note v24old';p.textContent='These back-test figures use the original event labels. The corrected figures are in the model scorecard at the top of this tab.';const h=g.querySelector('h3');(h||g).after(p)}}catch(err){}return r};
 
 if(!WEB)document.querySelectorAll('.owner').forEach(e=>e.hidden=false);
 render();

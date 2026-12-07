@@ -29,3 +29,15 @@ edited by hand from build/relationships.py.
   (`data/` for prod, `staging/data/` for staging), and appends `v31.js`. Every edit in `m31.py` must match, or the build stops
   and the monthly run keeps the previous page.
 - `layers.py --switch-model DATE` records a model change in the history layer. It was run once, for 2026-12-06.
+
+## Release 2.4 (staging since 7 Dec 2026, awaiting approval to go live)
+
+- `v24.js` and `v24.css` restructure the page at load: five tabs (Sectors joins Signals, Filings joins Financing),
+  results before controls in the screener, folded detail, one freshness pill, an evidence strip on each company page,
+  and a Model tab with the corrected back-test, challengers, track record and review register. Display only.
+- `patch.py` adds them only when the mode's data folder holds `validation.json` beside `scores3.json`.
+  `staging/data/validation.json` exists; `data/validation.json` does not, so the monthly prod build is unchanged.
+  Going live = copy `staging/data/validation.json` to `data/` and rebuild prod.
+- Old links still work: `tab=sectors` opens Signals and `tab=filings` opens Financing.
+- Prices refresh each US trading day from the private repo's `daily-prices.yml`; the daily filing scan stamps
+  `layers.filings.asOf` in the manifest.

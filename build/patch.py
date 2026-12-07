@@ -8,6 +8,9 @@ B = os.path.dirname(os.path.abspath(__file__)) + '/'
 # model 3.1 is live once the mode's data folder holds its layer (repo data/ for prod, staging/data/ for staging)
 S3P = B + ('../staging/data/scores3.json' if STAGING else '../data/scores3.json')
 S3J = json.load(open(S3P)) if os.path.exists(S3P) else None
+# release 2.4 layout and model tab: needs the validation layer beside scores3 in the mode's data folder
+VP = B + ('../staging/data/validation.json' if STAGING else '../data/validation.json')
+V24 = open(VP).read() if (S3J and os.path.exists(VP)) else None
 
 
 def rep(a, b, n=1):
@@ -31,7 +34,7 @@ rep('<title>AI Supply Chain Pulse · KauserOS</title>',
     ('<title>AI Supply Chain Pulse 2.2 (staging) · KauserOS</title><meta name="robots" content="noindex,nofollow">' if STAGING
      else '<title>AI Supply Chain Pulse · KauserOS</title>'))
 rep('#clocks .stale,#clocks .stale b{color:#FFA028}\n</style>',
-    '#clocks .stale,#clocks .stale b{color:#FFA028}\n' + open(B + 'v22.css').read() + '</style>')
+    '#clocks .stale,#clocks .stale b{color:#FFA028}\n' + open(B + 'v22.css').read() + (open(B + 'v24.css').read() if V24 else '') + '</style>')
 # ---------------- header: staging bar, display mode ----------------
 rep('</style></head><body>\n<header class="hdr">',
     '</style></head><body>\n' + ('<div class="stagebar">STAGING · model 3.1 release · not the published page · <a href="https://www.kauseros.com/market-research" target="_top">Published version</a></div>\n' if STAGING else '') + '<header class="hdr">')
@@ -182,7 +185,7 @@ rep("(function(){const h=new URLSearchParams(location.hash.slice(1));setView(h.g
     "(function(){const h=new URLSearchParams(location.hash.slice(1));restoreState(h);table();setView(h.get('tab')||'overview',true);markPreset();if(h.get('co'))openCo(h.get('co'))})();")
 # insert the module before the first render
 rep("if(!WEB)document.querySelectorAll('.owner').forEach(e=>e.hidden=false);\nrender();",
-    open(B + 'v22.js').read().replace('__STAGING__', 'true' if STAGING else 'false') + ('\n' + open(B + 'v31.js').read() if S3J else '') + "\nif(!WEB)document.querySelectorAll('.owner').forEach(e=>e.hidden=false);\nrender();")
+    open(B + 'v22.js').read().replace('__STAGING__', 'true' if STAGING else 'false') + ('\n' + open(B + 'v31.js').read() if S3J else '') + ('\n' + open(B + 'v24.js').read().replace('__V24DATA__', json.dumps(json.loads(V24), separators=(',', ':')).replace('</', '<\\/')) if V24 else '') + "\nif(!WEB)document.querySelectorAll('.owner').forEach(e=>e.hidden=false);\nrender();")
 # data placeholders
 d = json.load(open(DATA))
 s = s.replace('__DATA__', json.dumps(d['rows'], separators=(',', ':')).replace('</', '<\\/'))

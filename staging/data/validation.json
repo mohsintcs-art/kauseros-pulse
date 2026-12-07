@@ -1,0 +1,289 @@
+{
+ "asOf": "2026-12-07",
+ "source": "Private model repo, branch cto-remediation, commit 7259568",
+ "status": "Model 3.1 is frozen as the live research release until the corrected model has an independent review.",
+ "sample": {
+  "company_years": 678,
+  "events": 73,
+  "base": 0.1077,
+  "years": "1 Dec 2017 to 1 Dec 2024",
+  "window_months": 24,
+  "old": {
+   "company_years": 691,
+   "events": 86,
+   "base": 0.1245
+  }
+ },
+ "models": [
+  {
+   "id": "v2",
+   "name": "2.1, retired",
+   "role": "retired",
+   "auc": 0.624,
+   "ap": 0.173,
+   "top10": 0.194,
+   "early": 0.611,
+   "late": 0.664,
+   "elev_n": 52,
+   "elev_prec": 0.212,
+   "elev_rec": 0.151,
+   "mon_n": 184,
+   "mon_prec": 0.168,
+   "mon_rec": 0.425,
+   "auc_old": 0.619
+  },
+  {
+   "id": "v30",
+   "name": "3.0, first proposal",
+   "role": "challenger",
+   "auc": 0.691,
+   "ap": 0.254,
+   "top10": 0.239,
+   "early": 0.67,
+   "late": 0.727,
+   "elev_n": 16,
+   "elev_prec": 0.375,
+   "elev_rec": 0.082,
+   "mon_n": 126,
+   "mon_prec": 0.238,
+   "mon_rec": 0.411,
+   "auc_old": 0.674
+  },
+  {
+   "id": "v31",
+   "name": "3.1, live",
+   "role": "live",
+   "auc": 0.708,
+   "ap": 0.208,
+   "top10": 0.254,
+   "early": 0.69,
+   "late": 0.744,
+   "elev_n": 54,
+   "elev_prec": 0.222,
+   "elev_rec": 0.164,
+   "mon_n": 198,
+   "mon_prec": 0.192,
+   "mon_rec": 0.521,
+   "auc_old": 0.694
+  },
+  {
+   "id": "v31p",
+   "name": "3.1, caps set point in time",
+   "role": "check",
+   "auc": 0.707,
+   "ap": 0.208,
+   "top10": 0.254,
+   "early": 0.689,
+   "late": 0.744,
+   "elev_n": 54,
+   "elev_prec": 0.222,
+   "elev_rec": 0.164,
+   "mon_n": 197,
+   "mon_prec": 0.193,
+   "mon_rec": 0.521,
+   "auc_old": 0.694
+  },
+  {
+   "id": "v31s",
+   "name": "3.1.1 shadow, all correctness fixes",
+   "role": "shadow",
+   "auc": 0.69,
+   "ap": 0.191,
+   "top10": 0.239,
+   "early": 0.678,
+   "late": 0.718,
+   "elev_n": 55,
+   "elev_prec": 0.164,
+   "elev_rec": 0.123,
+   "mon_n": 197,
+   "mon_prec": 0.183,
+   "mon_rec": 0.493,
+   "auc_old": 0.67
+  },
+  {
+   "id": "v32a",
+   "name": "3.2A challenger",
+   "role": "challenger",
+   "auc": 0.71,
+   "ap": 0.211,
+   "top10": 0.239,
+   "early": 0.692,
+   "late": 0.746,
+   "elev_n": 57,
+   "elev_prec": 0.246,
+   "elev_rec": 0.192,
+   "mon_n": 203,
+   "mon_prec": 0.197,
+   "mon_rec": 0.548,
+   "auc_old": 0.696
+  },
+  {
+   "id": "v32as",
+   "name": "3.2A with all fixes",
+   "role": "shadow",
+   "auc": 0.692,
+   "ap": 0.194,
+   "top10": 0.209,
+   "early": 0.68,
+   "late": 0.721,
+   "elev_n": 56,
+   "elev_prec": 0.196,
+   "elev_rec": 0.151,
+   "mon_n": 201,
+   "mon_prec": 0.184,
+   "mon_rec": 0.507,
+   "auc_old": 0.672
+  }
+ ],
+ "bytype": [
+  {
+   "type": "Restatement, 8-K Item 4.02",
+   "events": 13,
+   "v2": 0.804,
+   "v30": 0.785,
+   "v31": 0.799,
+   "v31s": 0.762,
+   "v32a": 0.797
+  },
+  {
+   "type": "Prior-year net income revised",
+   "events": 31,
+   "v2": 0.692,
+   "v30": 0.7,
+   "v31": 0.746,
+   "v31s": 0.735,
+   "v32a": 0.75
+  },
+  {
+   "type": "Impairment over 5% of assets",
+   "events": 45,
+   "v2": 0.582,
+   "v30": 0.685,
+   "v31": 0.686,
+   "v31s": 0.663,
+   "v32a": 0.687
+  }
+ ],
+ "ci": {
+  "v31p_auc": [
+   -0.005,
+   0.001
+  ],
+  "v31s_auc": [
+   -0.032,
+   -0.005
+  ],
+  "v31s_ap": [
+   -0.035,
+   -0.005
+  ],
+  "v32a_auc": [
+   -0.0,
+   0.004
+  ],
+  "v30_ap": [
+   0.0,
+   0.095
+  ]
+ },
+ "forecast": {
+  "n": 642,
+  "naive_mae": 0.0909,
+  "earn_mae": 0.0863,
+  "sloan_mae": 0.0846,
+  "naive_rmse": 0.2444,
+  "earn_rmse": 0.2174,
+  "sloan_rmse": 0.2247
+ },
+ "governance": [
+  {
+   "id": "CTO-01",
+   "finding": "Beneish caps estimated on the pooled panel",
+   "severity": "Critical",
+   "status": "Fixed in research: caps set from data known at each date",
+   "effect": "AUC 0.708 to 0.707, immaterial"
+  },
+  {
+   "id": "CTO-02",
+   "finding": "Revision materiality differed from its definition",
+   "severity": "Critical",
+   "status": "Fixed: largest of 5% of net income, 1% of revenue, $1m",
+   "effect": "13 fewer revision events"
+  },
+  {
+   "id": "CTO-03",
+   "finding": "Impairments dated by period end",
+   "severity": "Critical",
+   "status": "Fixed: dated by first filing inside the window",
+   "effect": "2 events added, 4 removed"
+  },
+  {
+   "id": "CTO-04",
+   "finding": "Missing history read as no event",
+   "severity": "Critical",
+   "status": "Fixed: unknown state, excluded",
+   "effect": "13 company-years excluded"
+  },
+  {
+   "id": "CTO-05",
+   "finding": "Coverage exported from the wrong variant",
+   "severity": "High",
+   "status": "Fixed in research on the live variant",
+   "effect": "High 209, Medium 398, Low 84"
+  },
+  {
+   "id": "CTO-06",
+   "finding": "Missing receivables treated as zero in Jones",
+   "severity": "High",
+   "status": "Shadow fix, off in the live model",
+   "effect": "AUC -0.006"
+  },
+  {
+   "id": "CTO-07",
+   "finding": "Fiscal-year values inside trailing measures",
+   "severity": "High",
+   "status": "Shadow fix, off in the live model",
+   "effect": "AUC -0.010"
+  },
+  {
+   "id": "CTO-08",
+   "finding": "Cash flow waterfall only for positive FCF",
+   "severity": "High",
+   "status": "Shadow fix, display only",
+   "effect": "No effect on ranking"
+  },
+  {
+   "id": "CTO-09",
+   "finding": "Incomplete economic exposure read as low",
+   "severity": "High",
+   "status": "Shown on this page: evidence strip on each company",
+   "effect": "Bounds and state per company"
+  },
+  {
+   "id": "CTO-10",
+   "finding": "Flat 21% tax on non-core items",
+   "severity": "Medium",
+   "status": "Shadow fix: company rate, capped at 35%",
+   "effect": "No effect on ranking"
+  },
+  {
+   "id": "CTO-11",
+   "finding": "Depreciation sensitivity on gross PP&E",
+   "severity": "High",
+   "status": "Shadow fix: land and construction excluded",
+   "effect": "No effect on ranking"
+  },
+  {
+   "id": "CTO-12",
+   "finding": "Outcome statistics left out the live variant",
+   "severity": "High",
+   "status": "Fixed: every model reported by outcome type",
+   "effect": "See accuracy by outcome"
+  }
+ ],
+ "track": {
+  "start": "2026-12-01",
+  "horizon_months": 24,
+  "note": "Bands logged each month from the 1 December 2026 scores. Early warnings come from the daily filing scan: late-filing notices and amended periodic reports. Labelled outcomes need the 24-month window to pass."
+ }
+}
