@@ -68,3 +68,20 @@ details#mfull{margin-top:20px}
   .tabs .tsearch input{width:100%}
   details.v24f>summary .q{font-size:16px}
 }
+
+/* release 2.4 charts */
+.v24g{margin-top:22px;gap:28px 40px}
+.v24fig{margin-top:22px}
+.v24fig .minichart text{font-family:var(--mono)}
+.v24bars .t{position:relative}
+.v24bars .t i{position:relative}
+.v24base{position:absolute;top:-2px;bottom:-2px;width:2px;background:#fff;text-decoration:none}
+.v24warn{position:absolute;left:0;top:0;bottom:0;background:#fff}
+.v24fig .legend{display:flex;flex-wrap:wrap;gap:4px 16px;margin:2px 0 6px;color:var(--mute)}
+.v24fig .legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
+.v24tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin:6px 0 10px}
+.v24tile{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--mute);padding:8px 10px;min-height:96px;display:flex;flex-direction:column;gap:3px}
+.v24tile .id{font:600 11px var(--mono);color:var(--mute)}
+.v24tile .st{font:600 12px var(--mono);text-transform:uppercase;letter-spacing:.04em}
+.v24tile .f{font-size:12.5px;line-height:1.35;color:var(--ink)}
+.v24gt td,.v24gt th{text-align:left!important;white-space:normal!important}
