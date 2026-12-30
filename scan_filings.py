@@ -21,13 +21,39 @@ def get(url):
         return json.loads(r.read())
 
 
+def track_update(path, rows, subs):
+    """Append late-filing notices and amendments filed after the ledger's start to data/track.json.
+    The ledger's bands stay fixed at its start, so a monthly re-score cannot rewrite the track record."""
+    tp = os.path.join(os.path.dirname(os.path.abspath(path)), "data", "track.json")
+    if not os.path.exists(tp):
+        return
+    t = json.load(open(tp))
+    start, seen = t.get("start", ""), {w["acc"] for w in t.get("warnings", [])}
+    for tk, (cik, s) in subs.items():
+        if tk not in t.get("bands", {}):
+            continue
+        for i, form in enumerate(s["form"]):
+            filed, acc = s["filingDate"][i], s["accessionNumber"][i]
+            if filed > start and acc not in seen and (form.startswith("NT 1") or (form in FORMS and form.endswith("/A"))):
+                doc = s["primaryDocument"][i]
+                t.setdefault("warnings", []).append({"t": tk, "form": form, "filed": filed, "acc": acc,
+                    "url": f"https://www.sec.gov/Archives/edgar/data/{cik}/{acc.replace('-', '')}/{doc}"})
+                seen.add(acc)
+    t["warnings"] = sorted(t.get("warnings", []), key=lambda w: w["filed"])
+    t["asOf"] = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    tmp = tp + ".tmp"
+    json.dump(t, open(tmp, "w"), separators=(",", ":"))
+    json.load(open(tmp))
+    os.replace(tmp, tp)
+
+
 def main(path):
     d = json.load(open(path))
     rows = d.get("rows") or []
     since = d.get("scoredAt")
     if not rows or not since:
         sys.exit("data.json has no rows or no scoredAt, so nothing to scan")
-    found, ok, failed = {}, 0, []
+    found, ok, failed, subs = {}, 0, [], {}
     for r in rows:
         cik = int(r.get("cik") or 0)
         if not cik:
@@ -44,6 +70,7 @@ def main(path):
             failed.append(r["t"])
             continue
         ok += 1
+        subs[r["t"]] = (cik, s)
         hits = []
         for i, form in enumerate(s["form"]):
             filed = s["filingDate"][i]
@@ -57,6 +84,7 @@ def main(path):
     asked = ok + len(failed)
     if asked == 0 or len(failed) > asked / 2:
         sys.exit(f"SEC answered for only {ok} of {asked} companies, so data.json was left unchanged")
+    track_update(path, rows, subs)
     d["sec"] = found
     d["secThrough"] = datetime.now(timezone.utc).strftime("%Y-%m-%d")
     d["secFailed"] = failed
