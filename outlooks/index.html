@@ -343,7 +343,7 @@ onView('s-all');
 
 
 /* share */
-const SHARE_URL='https://www.kauseros.com/market-research#market-outlook',SHARE_TXT=`KauserOS read ${A.n_read} published 2027 outlooks in the original. Median S&P 500 target ${A.dists.sp.median.toLocaleString()}. None of the ${A.dists.fed.n} firms with a Fed call sees rates below today's range.`;
+const SHARE_URL='https://www.kauseros.com/market-research',SHARE_TXT=`KauserOS read ${A.n_read} published 2027 outlooks in the original. Median S&P 500 target ${A.dists.sp.median.toLocaleString()}. None of the ${A.dists.fed.n} firms with a Fed call sees rates below today's range.`;
 function shareTo(k){const u=encodeURIComponent(SHARE_URL),t=encodeURIComponent(SHARE_TXT);
  return {li:'https://www.linkedin.com/sharing/share-offsite/?url='+u,x:'https://twitter.com/intent/tweet?text='+t+'&url='+u,wa:'https://wa.me/?text='+t+'%20'+u,em:'mailto:?subject='+encodeURIComponent('KauserOS Market Outlook 2027')+'&body='+t+'%0A%0A'+u+'%0A%0AContact: mohsin%40kauseros.com'}[k]}
 document.querySelectorAll('.share [data-s]').forEach(b=>{const k=b.dataset.s;if(k==='cp'){b.onclick=()=>{const done=()=>{b.textContent='Link copied';setTimeout(()=>b.textContent='Copy link',1800)};const fb=()=>{const ta=document.createElement('textarea');ta.value=SHARE_URL;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove();done()};navigator.clipboard?navigator.clipboard.writeText(SHARE_URL).then(done,fb):fb()}}else{b.href=shareTo(k);b.target='_blank';b.rel='noopener'}});
