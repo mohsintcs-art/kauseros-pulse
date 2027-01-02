@@ -333,7 +333,7 @@ $('#bmodes').onclick=e=>{const b=e.target.closest('.mode');if(!b)return;bf=b.dat
 $('#q').oninput=drawList;
 onView('s-all');
 
-$('#foot').innerHTML=`<div class="brand" style="font-size:13px">KAUSEROS</div><p>Method. KauserOS read each original report or memo between 1 and 2 January 2027 and wrote every summary itself. Figures are taken only where the firm states its own 2027 forecast. Mood labels are our judgement. Risk and topic counts come from keyword matches in the report text.</p><p>The list of sources was compiled with reference to Vedang Vatsa's index of 2027 outlooks at <a href="https://veda.ng/2027">veda.ng/2027</a>. All figures and wording here come from the original documents.</p><p>For academic and research purposes only. Not investment advice.</p>`;
+$('#foot').innerHTML=`<div class="brand" style="font-size:13px">KAUSEROS</div><p>Method. KauserOS read each original report or memo between 1 and 2 January 2027 and wrote every summary itself. Figures are taken only where the firm states its own 2027 forecast. Mood labels are our judgement. Risk and topic counts come from keyword matches in the report text.</p><p>For academic and research purposes only. Not investment advice.</p>`;
 
 /* redraw on width change */
 let lw=innerWidth;addEventListener('resize',()=>{if(Math.abs(innerWidth-lw)<40)return;lw=innerWidth;clearTimeout(window._rz);window._rz=setTimeout(()=>{if($('#s-dots').classList.contains('in'))drawDots();if($('#s-calls').classList.contains('in')){crow.forEach(g=>g.remove());crow.clear();cmed&&cmed.remove();cmed=null;cprev=null;drawCalls()}if($('#s-mood').classList.contains('in')){drawMood();drawScatter()}if($('#s-risk').classList.contains('in'))drawNet();if($('#s-slope').classList.contains('in'))drawSlope()},250)});
